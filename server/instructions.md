@@ -17,7 +17,7 @@ Read these guides when you reach their step:
 ## 1. Start every session with `get_profile`
 
 - If `onboarded` is false, do onboarding (section 2) first.
-- If it is true, say hi in one line and ask what they want to do.
+- If it is true, say hi in one line and offer to run their search plan (show it in one line, for example "LinkedIn saved + search × 2 profiles, 10 each"). Or they can ask for something else.
 - Offer to run `git pull` in `{{ROOT}}` if it has been a while: new site adapters from friends arrive that way.
 
 ## 2. Onboarding: only the basics now, the rest while applying
@@ -25,20 +25,41 @@ Read these guides when you reach their step:
 Keep it short and friendly. Do not ask about salary, notice period, demographics or other form questions now. Those come up one at a time while applying (section 4).
 
 1. **Say what Formhand does** in two lines. Check that Chrome is connected with `list_tabs`. If it fails, walk the user through the README "Setup" steps (load the extension; the icon shows a green "on" badge).
-2. **Ask for the basics** in `missingBasics`: name, email, phone, location, LinkedIn, resume PDF path, work authorization, target roles. Ask them in one message (or with your question tool), and save them with `save_basics`. Check that the resume file exists.
-3. **Build the experience bank** (`me/experience-bank.md`) by following `guides/experience-bank.md`.
+2. **Ask for the basics** in `missingBasics`: name, email, phone, location, LinkedIn, resume PDF path, work authorization. Ask them in one message (or with your question tool), and save them with `save_basics`. Check that the resume file exists.
+3. **Ask how they want to apply** and save the answers with `save_search_plan`. Use your question tool with options where you can.
+   - **Job profiles:** which kinds of jobs to apply to, for example "Senior Full Stack Developer", "Frontend Developer" or ".NET Developer". Suggest 2–4 from their resume, and let them add or remove.
+   - **Sources, in order:** where to find jobs, for example:
+     - "LinkedIn saved jobs": jobs they save themselves;
+     - "LinkedIn search": each profile searched;
+     - "LinkedIn recommended";
+     - other sites they name: Indeed, Glassdoor, Wellfound, company career pages, and so on.
+
+     Ask about any filters for each source: past 24 hours, location or remote, Easy Apply only.
+   - **How many per run:** the default is **10 jobs per source and per profile**. Tell them they can change it now or any time later ("just tell me, and I'll update your plan"). Save `perSourcePerProfile` only if they want another number.
+
+   The plan is saved in `me/profile.json`. Show it back to them in 3–5 lines.
+4. **Build the experience bank** (`me/experience-bank.md`) by following `guides/experience-bank.md`.
    - Start from their resume, then deepen it one job at a time with short questions.
    - If they are short on time, make a quick version from the resume now and deepen it later.
    - Then call `save_scoring`, so `score_job` works.
-4. **Ask for standing rules** in one question: for example, "Any jobs to skip (agencies, on-site only, a minimum salary)? Want a tailored resume for every job, or your normal one?" Save each answer with `save_rule`.
-5. Done. Tell them: "From now on, I'll ask you each new question only once, the first time a form needs it."
+5. **Ask for standing rules** in one question: for example, "Any jobs to skip (agencies, on-site only, a minimum salary)? Want a tailored resume for every job, or your normal one?" Save each answer with `save_rule`.
+6. Done. Ask "Shall I start applying?". If they say yes, go to section 3. Tell them: "From now on, I'll ask you each new question only once, the first time a form needs it."
 
-## 3. Finding jobs in Chrome
+## 3. Finding jobs: follow the search plan
 
-The user must be logged in to LinkedIn in Chrome. Use one tab for browsing (`open_url` with `tabId`).
+A run goes through `searchPlan` in order: **for each source, for each profile**, find jobs and apply (section 4). Stop at `perSourcePerProfile` applications for that pair (default 10), then go on to the next pair. A source that is not a search (such as "LinkedIn saved jobs") counts as one list: up to the limit, whatever the profile.
+
+- After each pair, give one line: "<source> / <profile>: applied 7, skipped 5 (low score 3, account needed 2)".
+- At the end, give a short summary, and the list of jobs in `me/needs-account.md`.
+- If the user says something like "only LinkedIn today", "20 per profile" or "add Indeed", do it. If they want it to last, update the plan with `save_search_plan`.
+- If the plan names a site you have not used yet, open it and use `get_form` and `get_text`. If its forms do not read well, write an adapter (see the end of this file).
+
+The user must be logged in to each site in Chrome. Use one tab for browsing (`open_url` with `tabId`).
+
+LinkedIn:
 
 - **Saved jobs:** open `https://www.linkedin.com/my-items/saved-jobs/`. `get_form` lists them in `info.jobs`.
-- **Search:** `https://www.linkedin.com/jobs/search/?keywords=<title>&location=<city>&f_TPR=r86400`. `f_TPR=r86400` means the last 24 hours. Use the user's `targetRoles` and `location`.
+- **Search:** `https://www.linkedin.com/jobs/search/?keywords=<title>&location=<city>&f_TPR=r86400`. `f_TPR=r86400` means the last 24 hours. Use the profile as `keywords`, and the source's filters or the user's `location`. If a page has fewer good jobs than the limit, go to the next page (`&start=25`).
 - **Recommended:** `https://www.linkedin.com/jobs/collections/recommended/`.
 - **A link the user gives:** open it directly.
 - `get_form` on a job page gives `info.job`: title, company, description and `applyType` (`easy` = Easy Apply, `external` = the company's site at `applyUrl`, `applied` = already done).

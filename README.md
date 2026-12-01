@@ -2,7 +2,7 @@
 
 Claude applies to jobs for you, in your own Chrome. Formhand is a Chrome extension plus a local MCP server. Claude Code reads each application form as data and fills it field by field, with no screenshots and no autofill guesswork.
 
-- **You onboard in 2 minutes.** Claude asks only the basics: name, contact, resume, work authorization, target roles.
+- **You onboard in a few minutes.** Claude asks only the basics (name, contact, resume, work authorization) and how you want to apply (job profiles, sites, how many per run).
 - **It learns as you apply.** When a form asks something new (salary, notice period, "how did you hear about us"), Claude asks you once, fills it, and saves the answer. The next form needs no question.
 - **It builds your experience bank** with you: every true point about every job, in `me/experience-bank.md`.
 - **It tailors a resume to each job** from that bank (never inventing anything), and scores jobs against it (0–100) to skip poor matches.
@@ -38,8 +38,17 @@ You need Chrome, [Node.js](https://nodejs.org) 18 or newer, and [Claude Code](ht
 
 ## Using it
 
-Log in to LinkedIn in Chrome, then tell Claude what to do:
+During onboarding, Claude asks how you want to apply:
 
+- your job profiles (for example "Senior Full Stack Developer");
+- your sources (LinkedIn saved jobs, LinkedIn search, other sites);
+- how many jobs per source and per profile in each run (default 10).
+
+It saves this as your search plan. Change it any time: "make it 20 per profile", "add Indeed".
+
+Log in to those sites in Chrome, then tell Claude what to do:
+
+- "Run my plan."
 - "Apply to my LinkedIn saved jobs."
 - "Search LinkedIn for Senior Full Stack Developer jobs in Toronto from the last 24 hours, and apply to the good ones."
 - "Apply to this job: <link>"

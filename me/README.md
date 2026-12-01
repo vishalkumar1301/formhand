@@ -4,7 +4,7 @@ Everything here stays on your computer. Git ignores this folder (except this REA
 
 | Path                                    | What                                                                                           | Made by                                  |
 |-----------------------------------------|------------------------------------------------------------------------------------------------|------------------------------------------|
-| `profile.json`                          | Your basics, saved answers to form questions, your rules, and the scoring setup               | Onboarding, then each new form question  |
+| `profile.json`                          | Your basics, your search plan (job profiles, sites, how many per run: default 10), saved answers to form questions, your rules, and the scoring setup | Onboarding, then each new form question  |
 | `experience-bank.md`                    | Every point about every job you had: the single source for your resumes and the job score     | Claude with you (`guides/experience-bank.md`) |
 | `resumes/<date>-<company>-<role>/`      | One tailored resume per job: `resume.tex`, and `<First>_<Last>_Resume.pdf` (the file sent)     | Claude (`guides/tailor-resume.md`)       |
 | `needs-account.md`                      | Good jobs skipped because the site needs an account, to do later                              | Claude, while applying                   |

@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { scoreJob } from "./score.js";
-import { BASICS, profileSummary, saveBasics, saveAnswer, saveRule, saveScoring } from "./profile.js";
+import { BASICS, profileSummary, saveBasics, saveAnswer, saveRule, saveScoring, saveSearchPlan } from "./profile.js";
 
 const PORT = Number(process.env.FORMHAND_PORT || 8765);
 const TIMEOUT_MS = 120000; // real clicks take ~1-2 s each; long forms need time
@@ -132,6 +132,22 @@ server.tool(
   "Save the user's answer to a form question, so it is never asked again (e.g. \"Will you require visa sponsorship?\" → \"No\", \"Expected salary\" → \"120000\"). Use the question's general wording, not one company's. Saving the same question again replaces the answer.",
   { question: z.string(), answer: z.string(), note: z.string().optional().describe("When to use it, e.g. \"for roles in Canada\".") },
   run(({ question, answer, note }) => saveAnswer(question, answer, note)),
+);
+
+server.tool(
+  "save_search_plan",
+  "Save how the user wants to find jobs (onboarding, or whenever they want to change it). Only the parts given are replaced. profiles: the job profiles to search, e.g. [\"Senior Full Stack Developer\", \"Frontend Developer\"]. sources: where to look, in order, e.g. [{ \"name\": \"LinkedIn saved jobs\" }, { \"name\": \"LinkedIn search\", \"filters\": \"past 24 hours, Toronto + remote\" }, { \"name\": \"Indeed\", \"url\": \"https://ca.indeed.com\" }]. perSourcePerProfile: how many jobs to apply to per source and per profile in one run (default 10).",
+  {
+    profiles: z.array(z.string()).optional(),
+    sources: z.array(z.object({
+      name: z.string(),
+      url: z.string().optional(),
+      filters: z.string().optional().describe("e.g. \"past 24 hours, Easy Apply only, remote\""),
+    })).optional(),
+    perSourcePerProfile: z.number().int().min(1).optional(),
+    notes: z.string().optional(),
+  },
+  run((plan) => saveSearchPlan(plan)),
 );
 
 server.tool(

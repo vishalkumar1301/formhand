@@ -25,10 +25,15 @@ export const BASICS = {
   linkedin: "LinkedIn profile URL (or 'none')",
   resumePath: "Absolute path of the resume PDF to upload",
   workAuthorization: "Countries where they may work without sponsorship (e.g. Canada)",
-  targetRoles: "Job titles they want (e.g. Senior Full Stack Developer)",
 };
+// The job titles to search are not a basic: they are searchPlan.profiles (asked in the "how to apply" step).
 
-const empty = () => ({ basics: {}, scoring: null, answers: [], rules: [] });
+// How the user wants to find jobs: which job profiles (titles) to search, on which sources, and how many
+// jobs to apply to per source and per profile in one run. Default: 10.
+export const DEFAULT_PER_RUN = 10;
+const emptyPlan = () => ({ profiles: [], sources: [], perSourcePerProfile: DEFAULT_PER_RUN, notes: "" });
+
+const empty = () => ({ basics: {}, searchPlan: null, scoring: null, answers: [], rules: [] });
 
 export function loadProfile() {
   if (!fs.existsSync(PROFILE_PATH)) return empty();
@@ -48,9 +53,11 @@ export function profileSummary() {
   const p = loadProfile();
   const missing = missingBasics(p);
   return {
-    onboarded: missing.length === 0,
+    onboarded: missing.length === 0 && !!p.searchPlan,
     missingBasics: Object.fromEntries(missing.map((k) => [k, BASICS[k]])),
+    hasSearchPlan: !!p.searchPlan,
     basics: p.basics,
+    searchPlan: p.searchPlan,
     scoring: p.scoring,
     hasExperienceBank: fs.existsSync(BANK_PATH),
     experienceBankPath: BANK_PATH,
@@ -91,6 +98,14 @@ export function saveRule(rule) {
   p.rules.push({ rule: rule.trim(), saved: new Date().toISOString().slice(0, 10) });
   write(p);
   return { rules: p.rules };
+}
+
+// Replaces only the parts given; the rest of the plan stays.
+export function saveSearchPlan(plan) {
+  const p = loadProfile();
+  p.searchPlan = { ...emptyPlan(), ...(p.searchPlan || {}), ...plan };
+  write(p);
+  return { searchPlan: p.searchPlan };
 }
 
 export function saveScoring(s) {
