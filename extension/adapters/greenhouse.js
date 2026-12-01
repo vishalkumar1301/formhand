@@ -48,7 +48,7 @@
   }
 
   // Searchable selects (Country, Location) show options only after typing.
-  const isSearch = (input) => /^(country|location)/i.test(label(input));
+  const isSearch = (input) => /^(country|location|school|discipline)/i.test(label(input)); // School / Discipline (education) lists load by search too
 
   // Options are read by opening each menu once and cached per input. Adapter files run again on every
   // command, so keep state on window.__formhand, not in this closure.

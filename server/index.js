@@ -21,16 +21,37 @@ let ext = null; // the connected extension socket
 let nextId = 1;
 const pending = new Map(); // id -> { resolve, reject, timer }
 
-const wss = new WebSocketServer({
-  host: "127.0.0.1",
-  port: PORT,
-  // Only the Chrome extension may connect. Web pages cannot fake the Origin header.
-  verifyClient: ({ origin }) => typeof origin === "string" && origin.startsWith("chrome-extension://"),
-});
+// Only one server can hold the port. When a second Claude Code session starts its own Formhand server (or an old
+// session is still running), the port is busy: keep retrying instead of giving up, so this server takes over as soon
+// as the other one exits. Until then, tool calls say why they can't reach the extension.
+let portBusy = false;
+const RETRY_MS = 5000;
 
-wss.on("error", (err) => console.error(`[formhand] WebSocket server error: ${err.message}`));
+function listen() {
+  const wss = new WebSocketServer({
+    host: "127.0.0.1",
+    port: PORT,
+    // Only the Chrome extension may connect. Web pages cannot fake the Origin header.
+    verifyClient: ({ origin }) => typeof origin === "string" && origin.startsWith("chrome-extension://"),
+  });
+  wss.on("listening", () => {
+    if (portBusy) console.error(`[formhand] port ${PORT} is free again: listening`);
+    portBusy = false;
+  });
+  wss.on("error", (err) => {
+    if (err.code === "EADDRINUSE") {
+      if (!portBusy) console.error(`[formhand] port ${PORT} is in use (another Formhand server, e.g. another Claude Code session): retrying every ${RETRY_MS / 1000} s`);
+      portBusy = true;
+      try { wss.close(); } catch { /* not listening */ }
+      setTimeout(listen, RETRY_MS);
+      return;
+    }
+    console.error(`[formhand] WebSocket server error: ${err.message}`);
+  });
+  wss.on("connection", onConnection);
+}
 
-wss.on("connection", (socket) => {
+function onConnection(socket) {
   if (ext) ext.close();
   ext = socket;
   console.error("[formhand] extension connected");
@@ -54,7 +75,9 @@ wss.on("connection", (socket) => {
     if (ext === socket) ext = null;
     console.error("[formhand] extension disconnected");
   });
-});
+}
+
+listen();
 
 // macOS Keychain (generic passwords): service "Formhand – <host>", account = email.
 function keychain(msg) {
@@ -85,7 +108,9 @@ setInterval(() => {
 function call(cmd, args = {}) {
   return new Promise((resolve, reject) => {
     if (!ext || ext.readyState !== 1) {
-      reject(new Error("The Formhand extension is not connected. Check that Chrome is open and the extension is loaded and on."));
+      reject(new Error(portBusy
+        ? `The Formhand extension is not connected to this session: port ${PORT} is held by another Formhand server (another Claude Code session?). Close that session; this one takes over within ${RETRY_MS / 1000} s.`
+        : "The Formhand extension is not connected. Check that Chrome is open and the extension is loaded and on."));
       return;
     }
     const id = nextId++;
