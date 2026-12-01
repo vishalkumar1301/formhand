@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+# me/ holds each user's own data: profile, answers, experience bank, resumes. Never commit it.
+# Only its README (which explains the layout) is in git.
+me/*
+!me/README.md

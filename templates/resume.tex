@@ -1,0 +1,99 @@
+% Formhand resume template. Copy into me/resumes/<date>-<company>-<role>/resume.tex and replace the content
+% between "CONTENT START" and "CONTENT END" (see guides/tailor-resume.md). Keep the preamble and the \role and
+% \group macros. Build: tectonic -X compile resume.tex
+% One column, standard headings, selectable text (ligatures off), so ATS software reads it well.
+\documentclass[letterpaper,11pt]{article}
+
+\ifdefined\pdfgentounicode
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \usepackage{microtype}
+  \DisableLigatures{encoding = *, family = *}
+\else
+  \usepackage{fontspec}
+  \setmainfont{lmroman10}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic, Ligatures={NoCommon}]
+\fi
+\usepackage[margin=0.55in]{geometry}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tabularx}
+
+\ifdefined\pdfgentounicode
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\fi
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{0pt}
+\raggedright
+
+\titleformat{\section}{\large\bfseries\scshape}{}{0pt}{}[\vspace{-6pt}\rule{\linewidth}{0.4pt}]
+\titlespacing*{\section}{0pt}{7pt}{4pt}
+
+\setlist[itemize]{leftmargin=1.2em, itemsep=0.5pt, parsep=0pt, topsep=1pt}
+
+% \group{Heading}: an optional sub-heading inside a job (e.g. "Backend and scale").
+\newcommand{\group}[1]{\vspace{3pt}\textit{#1}\vspace{-2pt}}
+
+% \role{Title}{Employer}{Dates}{Location}
+\newcommand{\role}[4]{%
+  \par\addvspace{8pt}%
+  \begin{tabularx}{\linewidth}{@{}X r@{}}
+    \textbf{#1} --- #2 & #3 \\
+    & \small\textit{#4} \\
+  \end{tabularx}\par}
+
+\begin{document}
+% ===== CONTENT START =====
+
+%----- Header -----
+\begin{center}
+  {\LARGE\bfseries First Last}\\[4pt]
+  City, Province, Country \,$\cdot$\, +1 (555) 555-5555 \,$\cdot$\,
+  \href{mailto:you@example.com}{you@example.com}\\[2pt]
+  \href{https://www.linkedin.com/in/your-id/}{linkedin.com/in/your-id} \,$\cdot$\,
+  \href{https://github.com/your-id}{github.com/your-id}
+\end{center}
+
+%----- Summary -----
+\section{Summary}
+Software developer with N+ years building ... (2--3 lines: years, the job's core stack, 1--2 strongest points with numbers).
+
+%----- Skills -----
+\section{Technical Skills}
+\textbf{Languages:} ...\\
+\textbf{Backend:} ...\\
+\textbf{Front end:} ...\\
+\textbf{Data:} ...\\
+\textbf{Testing and delivery:} ...
+
+%----- Experience -----
+\section{Experience}
+
+\role{Job Title}{Employer}{Month YYYY -- Month YYYY}{City, Province}
+\begin{itemize}
+  \item Action + what and how + result.
+  \item ...
+\end{itemize}
+
+\role{Job Title}{Employer}{Month YYYY -- Month YYYY}{City, Province}
+\begin{itemize}
+  \item ...
+\end{itemize}
+
+%----- Side projects (only if they match the job) -----
+\section{Side Projects}
+\begin{itemize}
+  \item \textbf{Project} --- what it is; stack.
+\end{itemize}
+
+%----- Education -----
+\section{Education}
+\textbf{Degree} --- School, City \hfill YYYY -- YYYY
+
+% ===== CONTENT END =====
+\end{document}

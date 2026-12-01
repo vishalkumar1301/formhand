@@ -1,0 +1,16 @@
+{
+  "name": "formhand-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MCP server that lets Claude Code read and fill job application forms through the Formhand Chrome extension.",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "ws": "^8.23.1",
+    "zod": "^3.25.76"
+  }
+}

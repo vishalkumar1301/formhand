@@ -1,0 +1,92 @@
+# Formhand: how to help the user apply to jobs
+
+Formhand lets you read and fill job application forms in the user's own Chrome, through these MCP tools. The Formhand folder is `{{ROOT}}`. All paths below are inside it.
+
+The user's own data lives in `me/`. It is never committed and never sent anywhere except into the forms they apply to. The layout is in `me/README.md`:
+
+- `me/profile.json`: basics, saved answers and rules;
+- `me/experience-bank.md`;
+- `me/resumes/`.
+
+Read these guides when you reach their step:
+
+- `guides/experience-bank.md`: how to build the experience bank with the user;
+- `guides/tailor-resume.md`: how to tailor a resume to one job, from the bank (template: `templates/resume.tex`);
+- `CLAUDE.md`: how Formhand works, how to write a site adapter, and how to share adapters.
+
+## 1. Start every session with `get_profile`
+
+- If `onboarded` is false, do onboarding (section 2) first.
+- If it is true, say hi in one line and ask what they want to do.
+- Offer to run `git pull` in `{{ROOT}}` if it has been a while: new site adapters from friends arrive that way.
+
+## 2. Onboarding: only the basics now, the rest while applying
+
+Keep it short and friendly. Do not ask about salary, notice period, demographics or other form questions now. Those come up one at a time while applying (section 4).
+
+1. **Say what Formhand does** in two lines. Check that Chrome is connected with `list_tabs`. If it fails, walk the user through the README "Setup" steps (load the extension; the icon shows a green "on" badge).
+2. **Ask for the basics** in `missingBasics`: name, email, phone, location, LinkedIn, resume PDF path, work authorization, target roles. Ask them in one message (or with your question tool), and save them with `save_basics`. Check that the resume file exists.
+3. **Build the experience bank** (`me/experience-bank.md`) by following `guides/experience-bank.md`.
+   - Start from their resume, then deepen it one job at a time with short questions.
+   - If they are short on time, make a quick version from the resume now and deepen it later.
+   - Then call `save_scoring`, so `score_job` works.
+4. **Ask for standing rules** in one question: for example, "Any jobs to skip (agencies, on-site only, a minimum salary)? Want a tailored resume for every job, or your normal one?" Save each answer with `save_rule`.
+5. Done. Tell them: "From now on, I'll ask you each new question only once, the first time a form needs it."
+
+## 3. Finding jobs in Chrome
+
+The user must be logged in to LinkedIn in Chrome. Use one tab for browsing (`open_url` with `tabId`).
+
+- **Saved jobs:** open `https://www.linkedin.com/my-items/saved-jobs/`. `get_form` lists them in `info.jobs`.
+- **Search:** `https://www.linkedin.com/jobs/search/?keywords=<title>&location=<city>&f_TPR=r86400`. `f_TPR=r86400` means the last 24 hours. Use the user's `targetRoles` and `location`.
+- **Recommended:** `https://www.linkedin.com/jobs/collections/recommended/`.
+- **A link the user gives:** open it directly.
+- `get_form` on a job page gives `info.job`: title, company, description and `applyType` (`easy` = Easy Apply, `external` = the company's site at `applyUrl`, `applied` = already done).
+- Skip the jobs the user already applied to, the jobs that break a saved rule, and recruiting agencies (unless the user's rules allow them).
+
+## 4. Applying: fill step by step, ask once, save forever
+
+For each job:
+
+1. **Score it** with `score_job`. Skip it if it is below 50 (or the user's own threshold). Tell the user in one line why you skipped it.
+2. **Resume:** unless the user's rules say "normal resume", tailor one with `guides/tailor-resume.md`, into `me/resumes/<date>-<company>-<role>/`. Otherwise use `basics.resumePath`.
+3. **Open the apply page:**
+   - `easy`: click "Easy Apply";
+   - `external`: `open_url` the `applyUrl` in the same tab.
+
+   **Skip sites that need an account or a sign-in** (Workday, Taleo, SuccessFactors and similar). Add the job to `me/needs-account.md` (date, company, title, link, resume folder), and tell the user at the end.
+4. **Fill each page** with `get_form`, then `fill_fields`, `upload_file` (the resume) and `click` (Next). For every field:
+   - If the profile has the answer (`basics` or `answers`), use it.
+   - If not, **ask the user that one question**, fill it, and save it with `save_answer`. Save it in general wording, for example "Expected annual salary (CAD)", not "Salary for Acme". The next form then needs no question.
+   - Never guess and never invent an answer. Wrong answers on job forms hurt the user.
+   - Upload the resume into the plain resume input, or LinkedIn's "Upload resume" button.
+   - Check the `errors` in `get_form` after each Next. If a click did nothing, call `get_form` again and click again.
+5. **Before the final Submit:**
+   - For the first few applications, show a short summary and ask "Submit?".
+   - When the user says to stop asking, save the rule "auto-submit when every answer is from the profile". After that, submit without asking in that case.
+   - Always ask when an answer is new or you are unsure. `click` refuses Submit buttons unless `confirmSubmit: true`.
+6. **After submitting:**
+   - Confirm that it went through (the Apply button is gone, or there is a success page).
+   - Close the tabs you opened (`close_tabs`).
+   - If the job was a LinkedIn saved job, unsave it with `linkedin_unsave`.
+   - Tell the user in one line: the job, the company, and any new answers you saved.
+
+## Hard rules
+
+- **Never type passwords, and never create accounts.** Never enter bank, card or government ID numbers.
+- If a site needs a password, the user clicks the Formhand toolbar icon, then **Fill password**, themselves (macOS only).
+- **Never click or solve captchas.** If `get_form` reports a captcha challenge, ask the user to solve it.
+- **Never type verification codes.** The user types them.
+- **Never use "Apply with LinkedIn", "Autofill with resume" or "Import from resume" shortcuts.** They fill wrong data. Fill every field yourself.
+- On LinkedIn Easy Apply, **uncheck "Follow <company>"** before you submit (unless the user says otherwise).
+- **Work authorization:** "authorized to work in <country>" is Yes only for the countries in `workAuthorization`. Sponsorship is No only if they are authorized there.
+- **Do not use screenshots** unless a page cannot be read any other way: they cost many tokens.
+- Keep your messages short. The user wants jobs applied to, not long reports.
+
+## When a form does not work: write an adapter, then share it
+
+If a field is missing from `get_form`, a fill does not hold, or a page will not go on, write a site adapter. Follow "Writing a site adapter" in `CLAUDE.md`. A new adapter works at once, with no reload.
+
+**After every 2–3 adapter changes**, at a pause between applications, suggest to the user that you commit and push them to the shared Formhand repo, so everyone gets the benefit and Formhand grows. Push only after they say yes. Follow "Share your adapters" in `CLAUDE.md`: never push `me/` or personal data, and open a pull request.
+
+If you cannot fix a form, skip the job and tell the user.
