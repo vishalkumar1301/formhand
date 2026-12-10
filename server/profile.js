@@ -14,6 +14,8 @@ export const ME_DIR = path.join(ROOT, "me");
 export const PROFILE_PATH = path.join(ME_DIR, "profile.json");
 export const BANK_PATH = path.join(ME_DIR, "experience-bank.md");
 export const RESUMES_DIR = path.join(ME_DIR, "resumes");
+// Single resume mode: the text of basics.resumePath, which score_job reads in place of the bank.
+export const RESUME_TEXT_PATH = path.join(ME_DIR, "resume.txt");
 
 // The basics onboarding asks for. Everything else is asked when a form first needs it.
 export const BASICS = {
@@ -33,7 +35,7 @@ export const BASICS = {
 export const DEFAULT_PER_RUN = 10;
 const emptyPlan = () => ({ profiles: [], sources: [], perSourcePerProfile: DEFAULT_PER_RUN, notes: "" });
 
-const empty = () => ({ basics: {}, searchPlan: null, scoring: null, answers: [], rules: [] });
+const empty = () => ({ basics: {}, searchPlan: null, scoring: null, resumeMode: null, answers: [], rules: [] });
 
 export function loadProfile() {
   if (!fs.existsSync(PROFILE_PATH)) return empty();
@@ -59,6 +61,7 @@ export function profileSummary() {
     basics: p.basics,
     searchPlan: p.searchPlan,
     scoring: p.scoring,
+    resumeMode: p.resumeMode, // the last choice; ask again at the start of each session
     hasExperienceBank: fs.existsSync(BANK_PATH),
     experienceBankPath: BANK_PATH,
     resumesDir: RESUMES_DIR,
@@ -113,4 +116,48 @@ export function saveScoring(s) {
   p.scoring = { ...(p.scoring || {}), ...s };
   write(p);
   return { scoring: p.scoring };
+}
+
+const pdfTime = (p) => {
+  const f = p.basics.resumePath;
+  return f && fs.existsSync(f) ? fs.statSync(f).mtime.toISOString() : null;
+};
+
+// The resume mode the user picks at the start of each session:
+//   "tailored" – a new resume for each job, from the experience bank; score_job scores against the bank.
+//   "single"   – upload basics.resumePath to every job; score_job scores against that resume's text.
+// In single mode, resumeText is the PDF's text (Claude reads the PDF). It is needed the first time, and again
+// when the PDF changes.
+export function setResumeMode(mode, resumeText) {
+  const p = loadProfile();
+  const chosen = new Date().toISOString().slice(0, 10);
+  if (mode === "single") {
+    const pdfModified = pdfTime(p);
+    if (!pdfModified) throw new Error(`No resume PDF at basics.resumePath (${p.basics.resumePath || "not set"}). Save it with save_basics first.`);
+    if (resumeText && resumeText.trim()) {
+      fs.mkdirSync(ME_DIR, { recursive: true });
+      fs.writeFileSync(RESUME_TEXT_PATH, resumeText.trim() + "\n");
+      p.resumeMode = { mode, chosen, pdfModified };
+    } else {
+      const old = p.resumeMode;
+      if (!fs.existsSync(RESUME_TEXT_PATH) || !old || old.pdfModified !== pdfModified) {
+        throw new Error(`Read the resume PDF (${p.basics.resumePath}) and pass its full text as resumeText: ${fs.existsSync(RESUME_TEXT_PATH) ? "the PDF changed since its text was saved" : "no saved text yet"}.`);
+      }
+      p.resumeMode = { ...old, mode, chosen };
+    }
+  } else {
+    p.resumeMode = { ...(p.resumeMode || {}), mode, chosen };
+  }
+  write(p);
+  return { resumeMode: p.resumeMode, scoresAgainst: mode === "single" ? RESUME_TEXT_PATH : BANK_PATH };
+}
+
+// What score_job compares a job with: the resume text in single mode, else the experience bank.
+export function scoringSource() {
+  const p = loadProfile();
+  if (p.resumeMode?.mode !== "single") return { against: "experience bank", path: BANK_PATH };
+  if (!fs.existsSync(RESUME_TEXT_PATH) || p.resumeMode.pdfModified !== pdfTime(p)) {
+    throw new Error("Single resume mode: the resume PDF changed or its text is missing. Read the PDF and call set_resume_mode again with resumeText.");
+  }
+  return { against: "resume", path: RESUME_TEXT_PATH };
 }

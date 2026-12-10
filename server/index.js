@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { scoreJob } from "./score.js";
-import { BASICS, profileSummary, saveBasics, saveAnswer, saveRule, saveScoring, saveSearchPlan } from "./profile.js";
+import { BASICS, profileSummary, saveBasics, saveAnswer, saveRule, saveScoring, saveSearchPlan, setResumeMode } from "./profile.js";
 
 const PORT = Number(process.env.FORMHAND_PORT || 8765);
 const TIMEOUT_MS = 120000; // real clicks take ~1-2 s each; long forms need time
@@ -196,6 +196,16 @@ server.tool(
 );
 
 server.tool(
+  "set_resume_mode",
+  "Save the resume mode the user picks at the start of each session. \"tailored\": a new resume per job from the experience bank; score_job scores against the bank. \"single\": upload basics.resumePath to every job; score_job scores against that resume. For \"single\", pass resumeText (the resume PDF's full text, read by you) the first time and whenever the PDF changed; the tool says when it needs it.",
+  {
+    mode: z.enum(["tailored", "single"]),
+    resumeText: z.string().optional(),
+  },
+  run(({ mode, resumeText }) => setResumeMode(mode, resumeText)),
+);
+
+server.tool(
   "list_tabs",
   "List the open Chrome tabs (id, title, url, active).",
   {},
@@ -282,7 +292,7 @@ server.tool(
 
 server.tool(
   "score_job",
-  "Score a job 0–100 against the user's experience bank (me/experience.md). Apply at 50+, skip below (unless the user's rules say another number). Give a tabId (the job page: a board adapter such as LinkedIn supplies the description) or pass title + description yourself. Returns the score, its parts, matched skills, gaps and flags.",
+  "Score a job 0–100 against the user's experience bank (me/experience-bank.md), or in single resume mode against their resume (me/resume.txt). Apply at 50+, skip below (unless the user's rules say another number). Give a tabId (the job page: a board adapter such as LinkedIn supplies the description) or pass title + description yourself. Returns the score, its parts, matched skills, gaps and flags.",
   {
     tabId,
     title: z.string().optional(),

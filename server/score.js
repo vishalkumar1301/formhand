@@ -1,5 +1,5 @@
 // Formhand job score: scores a job description 0–100 against your experience bank (a text or markdown
-// file with your skills and work history):
+// file with your skills and work history), or in single resume mode against your one resume's text:
 //   skills (70%)     – each tech term the job names, weighted by how often it appears and whether it is in the
 //                      must-have part (x2) or the nice-to-have part (x0.5); matched if the bank has it.
 //   core stack (30%) – the two term groups in config.coreStack; a job that names both = full marks.
@@ -11,16 +11,18 @@
 // and the bank is me/experience-bank.md. See profile.js.
 
 import fs from "node:fs";
-import { loadProfile, BANK_PATH } from "./profile.js";
+import { loadProfile, scoringSource } from "./profile.js";
 
 function loadConfig() {
   const c = loadProfile().scoring;
   if (!c || !c.careerStart) {
-    throw new Error("Scoring is not set up yet. Run the scoring step of onboarding (save_scoring and me/experience.md), or skip score_job and judge the job with the user.");
+    throw new Error("Scoring is not set up yet. Run the scoring step of onboarding (save_scoring and me/experience-bank.md), or skip score_job and judge the job with the user.");
   }
-  if (!fs.existsSync(BANK_PATH)) throw new Error(`No experience bank at ${BANK_PATH}. Build it with the user first (guides/experience-bank.md).`);
+  const src = scoringSource();
+  if (!fs.existsSync(src.path)) throw new Error(`No experience bank at ${src.path}. Build it with the user first (guides/experience-bank.md).`);
   return {
-    bankPath: BANK_PATH,
+    against: src.against,
+    bankPath: src.path,
     careerStart: new Date(c.careerStart),
     careerEnd: c.careerEnd ? new Date(c.careerEnd) : new Date(), // empty = still working: count to today
     coreStack: c.coreStack || [[], []],
@@ -199,7 +201,7 @@ export function scoreJob({ title = "", description = "", location = "" }, config
 
   const score = Math.round(100 * (0.7 * skill + 0.3 * core) * yearsFactor * roleFactor * mustFactor);
   return {
-    score, apply: score >= 50,
+    score, apply: score >= 50, scoredAgainst: config.against,
     parts: { skills: Math.round(skill * 100), coreStack: core, yearsAsked: asked, hisYears: myYears, yearsFactor, roleFactor, mustGaps, mustFactor },
     matched, missing, flags,
   };

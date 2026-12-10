@@ -4,7 +4,8 @@ Formhand lets you read and fill job application forms in the user's own Chrome, 
 
 The user's own data lives in `me/`. It is never committed and never sent anywhere except into the forms they apply to. The layout is in `me/README.md`:
 
-- `me/profile.json`: basics, saved answers and rules;
+- `me/profile.json`: basics, saved answers, rules and the last resume mode;
+- `me/resume.txt`: the text of their one resume (single resume mode);
 - `me/experience-bank.md`;
 - `me/resumes/`.
 
@@ -18,6 +19,11 @@ Read these guides when you reach their step:
 
 - If `onboarded` is false, do onboarding (section 2) first.
 - If it is true, say hi in one line and offer to run their search plan (show it in one line, for example "LinkedIn saved + search × 2 profiles, 10 each"). Or they can ask for something else.
+- **Before the first application of the session, ask the resume mode** with your question tool. Put their last choice (`resumeMode.mode`) first:
+  - **Tailored resumes:** a new resume for each job, from the experience bank. Jobs are scored against the bank.
+  - **Single resume:** upload their one resume (`basics.resumePath`) to every job. Jobs are scored against that resume, so only jobs that match it get through.
+
+  Save the choice with `set_resume_mode`. For "single", if the tool asks for `resumeText`, read the resume PDF and pass its full text. This choice wins over an older saved rule about resumes.
 - Offer to run `git pull` in `{{ROOT}}` if it has been a while: new site adapters from friends arrive that way.
 
 ## 2. Onboarding: only the basics now, the rest while applying
@@ -42,7 +48,7 @@ Keep it short and friendly. Do not ask about salary, notice period, demographics
    - Start from their resume, then deepen it one job at a time with short questions.
    - If they are short on time, make a quick version from the resume now and deepen it later.
    - Then call `save_scoring`, so `score_job` works.
-5. **Ask for standing rules** in one question: for example, "Any jobs to skip (agencies, on-site only, a minimum salary)? Want a tailored resume for every job, or your normal one?" Save each answer with `save_rule`.
+5. **Ask for standing rules** in one question: for example, "Any jobs to skip (agencies, on-site only, a minimum salary)?" Save each answer with `save_rule`. (The resume mode is not a rule: it is asked at the start of each session, see section 1.)
 6. Done. Ask "Shall I start applying?". If they say yes, go to section 3. Tell them: "From now on, I'll ask you each new question only once, the first time a form needs it."
 
 ## 3. Finding jobs: follow the search plan
@@ -69,8 +75,10 @@ LinkedIn:
 
 For each job:
 
-1. **Score it** with `score_job`. Skip it if it is below 50 (or the user's own threshold). Tell the user in one line why you skipped it.
-2. **Resume:** unless the user's rules say "normal resume", tailor one with `guides/tailor-resume.md`, into `me/resumes/<date>-<company>-<role>/`. Otherwise use `basics.resumePath`.
+1. **Score it** with `score_job`. Skip it if it is below 50 (or the user's own threshold). Tell the user in one line why you skipped it. In single resume mode, the score is against their resume, so a job that needs skills the resume does not show is skipped even if the bank has them.
+2. **Resume**, by the session's resume mode:
+   - **Tailored:** tailor one with `guides/tailor-resume.md`, into `me/resumes/<date>-<company>-<role>/`.
+   - **Single:** upload `basics.resumePath`. Do not tailor, and do not change the job descriptions on the form to differ from that resume.
 3. **Open the apply page:**
    - `easy`: click "Easy Apply";
    - `external`: `open_url` the `applyUrl` in the same tab.

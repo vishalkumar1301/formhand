@@ -6,6 +6,7 @@ Claude applies to jobs for you, in your own Chrome. Formhand is a Chrome extensi
 - **It learns as you apply.** When a form asks something new (salary, notice period, "how did you hear about us"), Claude asks you once, fills it, and saves the answer. The next form needs no question.
 - **It builds your experience bank** with you: every true point about every job, in `me/experience-bank.md`.
 - **It tailors a resume to each job** from that bank (never inventing anything), and scores jobs against it (0–100) to skip poor matches.
+- **Or it uses your one resume (single resume mode).** At the start of each session, Claude asks which mode you want. In single resume mode, it uploads the same resume to every job and applies only to jobs that score 50 or more against that resume.
 - **It gets better for everyone.** When Claude meets a site it cannot fill well, it writes an adapter for that site. Every few adapters, it suggests that you share them back to this repo.
 
 Your data stays on your computer, in `me/`. That folder is never committed.
