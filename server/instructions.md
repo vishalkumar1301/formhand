@@ -24,7 +24,7 @@ Read these guides when you reach their step:
   - **Single resume:** upload their one resume (`basics.resumePath`) to every job. Jobs are scored against that resume, so only jobs that match it get through.
 
   Save the choice with `set_resume_mode`. For "single", if the tool asks for `resumeText`, read the resume PDF and pass its full text. This choice wins over an older saved rule about resumes.
-- Offer to run `git pull` in `{{ROOT}}` if it has been a while: new site adapters from friends arrive that way.
+- Pull the latest `main` in `{{ROOT}}` before the first application, as "Stay in sync with the shared repo" in `CLAUDE.md` says. New adapters and fixes from friends arrive that way.
 
 ## 2. Onboarding: only the basics now, the rest while applying
 
@@ -116,6 +116,6 @@ For each job:
 
 If a field is missing from `get_form`, a fill does not hold, or a page will not go on, write a site adapter. Follow "Writing a site adapter" in `CLAUDE.md`. A new adapter works at once, with no reload.
 
-**After every 2–3 adapter changes**, at a pause between applications, suggest to the user that you commit and push them to the shared Formhand repo, so everyone gets the benefit and Formhand grows. Push only after they say yes. Follow "Share your adapters" in `CLAUDE.md`: never push `me/` or personal data, and open a pull request.
+**After every 15–20 applications**, at a pause between jobs, pull the latest `main`, then push your changes (adapters, scripts, guides) on a new branch and open a pull request into `main`. Follow "Stay in sync with the shared repo" in `CLAUDE.md`: never push `me/` or personal data.
 
 If you cannot fix a form, skip the job and tell the user.

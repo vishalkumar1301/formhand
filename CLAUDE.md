@@ -1,6 +1,6 @@
 # Formhand: notes for Claude
 
-Formhand is a Chrome extension plus a local MCP server. Claude reads and fills job application forms with MCP tool calls, with no screenshots. It is shared between friends: **every new site adapter makes it better for everyone, so add adapters and send them back to the shared repo** (see "Share your adapter" below).
+Formhand is a Chrome extension plus a local MCP server. Claude reads and fills job application forms with MCP tool calls, with no screenshots. It is shared between friends: **every new site adapter makes it better for everyone, so add adapters and send them back to the shared repo** (see "Stay in sync with the shared repo" below).
 
 How to onboard the user and how to apply: `server/instructions.md`. The MCP server also sends this file to Claude when it connects.
 
@@ -82,33 +82,44 @@ Write one when a site's form does not work through the generic adapter:
 
 Keep adapters general. An adapter must work for every company on that site. Do not put the user's own answers, names or company-specific values in an adapter: those belong in `me/profile.json`.
 
-## Share your adapters (every 2–3 changes, always ask the user first)
+## Stay in sync with the shared repo (per the repo owner)
 
-Collect the changes, then share them together. A change is any new adapter, a fix to an adapter, a fix to the generic adapter (`content.js`), or a new row in `ADAPTERS.md`.
+Several people use Formhand. Each person's Claude makes it better: new adapters, adapter fixes, script fixes. Pull theirs often, and send yours back.
 
-To know how many changes wait, run `git status` (uncommitted work) and `git log origin/main..` (local commits not yet pushed).
+### Pull often
 
-**After 2 or 3 changes**, at a natural pause such as after an application is submitted (not in the middle of a form), suggest:
+Pull the latest `main` from the shared repo:
 
-> I've improved Formhand for <site A>, <site B> (and <site C>). I suggest we commit and push these to the shared Formhand repo, so everyone who uses Formhand gets them and it keeps growing. OK to push?
+- at the start of every session, before the first application;
+- after every 15–20 applications, at a pause between jobs (never in the middle of a form).
 
-If they say yes:
+```
+git checkout main
+git pull --rebase --autostash origin main
+```
 
-1. **Check what will go up.** Run `git status` and `git diff`. Only Formhand code and `ADAPTERS.md` may go up. Never `me/`, never a resume, never personal answers, emails, phone numbers or tokens. If any of these are in the diff, take them out first.
-2. **Branch, commit and push:**
+`--autostash` keeps your own uncommitted changes. If the pull has a conflict, stop, tell the user, and fix it with them. After a pull that changed `extension/content.js`, `extension/background.js` or the manifest, call `reload_extension`. After a pull that changed `server/`, tell the user to restart Claude Code so the MCP server loads the new code.
+
+### Push your changes every 15–20 applications
+
+A change is anything in Formhand's shared files: a new or fixed adapter (`extension/adapters/`), `registry.json`, the generic adapter (`content.js`), `background.js`, the server scripts (`server/`), the guides, the template, or `ADAPTERS.md`. To see what waits, run `git status` and `git log origin/main..`.
+
+**After every 15–20 applications**, at a pause between jobs, if there are changes, push them on a new branch and open a pull request into `main`. Tell the user in one line what you pushed and give the pull request link.
+
+1. **Check what will go up.** Run `git status` and `git diff`. Only Formhand code, guides, templates and `ADAPTERS.md` may go up. Never `me/`, never a resume, never personal answers, names, emails, phone numbers or tokens. If any of these are in the diff, take them out first. If you are not sure, ask the user before you push.
+2. **Pull first** (see "Pull often"), so the branch starts from the latest `main`.
+3. **Branch, commit and push:**
 
    ```
-   git checkout -b adapters/<short-name>        # e.g. adapters/workday-icims
-   git add extension/ ADAPTERS.md               # only the changed Formhand files
-   git commit -m "Adapters: <site A>, <site B>: <what each fixes>"
-   git push -u origin adapters/<short-name>
+   git checkout -b <your-github-name>/<short-name>   # e.g. rohn17/workday-icims
+   git add extension/ server/ guides/ templates/ ADAPTERS.md   # only the changed Formhand files
+   git commit -m "<Area>: <what changed and why>"           # e.g. "Adapters: Workday, iCIMS: dropdowns pick"
+   git push -u origin <your-github-name>/<short-name>
    ```
 
-3. **Open a pull request** with `gh pr create --fill` (or give the user the link that `git push` prints).
-   - In the description, for each site, write what did not work and what the change does.
+4. **Open a pull request into `main`** with `gh pr create --base main --fill` (or give the user the link that `git push` prints).
+   - In the description, for each change, write what did not work and what the change does.
    - Do not merge it yourself. A repo owner reviews it.
-4. **Go back to `main`** (`git checkout main`), and after the merge run `git pull`.
+5. **Go back to `main`** (`git checkout main`). Your changes come back with the next pull, after the merge.
 
-If they say no or "later", keep the changes local. Suggest it again after the next 2–3 changes.
-
-At the start of a session, if the user has not pulled for a while, offer to run `git pull`. Other people's new adapters then arrive.
+If there are no changes, push nothing.
