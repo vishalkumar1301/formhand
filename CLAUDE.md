@@ -86,18 +86,7 @@ Keep adapters general. An adapter must work for every company on that site. Do n
 
 Several people use Formhand. Each person's Claude makes it better: new adapters, adapter fixes, script fixes. Pull theirs often, and send yours back.
 
-**Only the repo owner (`vishalkumar1301`) pushes to `main`.** Everyone else never pushes to `main`, never merges, and never force-pushes: send every change as a pull request into `main`. Check who the user is with `gh api user --jq .login`.
-
-### One-time setup: your fork
-
-If the user is not the repo owner, set up a fork once, so your branches go to your own copy and the pull requests go to the shared repo:
-
-```
-gh repo fork vishalkumar1301/formhand --remote --remote-name fork   # makes <your-github-name>/formhand and adds it as the "fork" remote
-git remote -v                                                      # origin = shared repo (pull), fork = your copy (push)
-```
-
-If `gh` is not logged in, ask the user to run `gh auth login`. Run the setup only once: if `git remote -v` already shows `fork`, skip it.
+**Only the repo owner (`vishalkumar1301`) pushes to `main`.** Everyone else never pushes to `main`, never merges, and never force-pushes: push your changes to a new branch and open a pull request into `main`. Check who the user is with `gh api user --jq .login`. If `gh` is not logged in, ask the user to run `gh auth login`.
 
 ### Pull often
 
@@ -127,10 +116,10 @@ A change is anything in Formhand's shared files: a new or fixed adapter (`extens
    git checkout -b <your-github-name>/<short-name>   # e.g. rohn17/workday-icims
    git add extension/ server/ guides/ templates/ ADAPTERS.md   # only the changed Formhand files
    git commit -m "<Area>: <what changed and why>"           # e.g. "Adapters: Workday, iCIMS: dropdowns pick"
-   git push -u fork <your-github-name>/<short-name>        # the repo owner pushes to origin instead
+   git push -u origin <your-github-name>/<short-name>
    ```
 
-4. **Open a pull request into the shared `main`:** `gh pr create --repo vishalkumar1301/formhand --base main --head <your-github-name>:<your-github-name>/<short-name> --fill` (or give the user the link that `git push` prints).
+4. **Open a pull request into `main`** with `gh pr create --base main --fill` (or give the user the link that `git push` prints).
    - In the description, for each change, write what did not work and what the change does.
    - Do not merge it yourself. A repo owner reviews it.
 5. **Go back to `main`** (`git checkout main`). Your changes come back with the next pull, after the merge.
