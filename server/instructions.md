@@ -55,6 +55,15 @@ Keep it short and friendly. Do not ask about salary, notice period, demographics
 
 A run goes through `searchPlan` in order: **for each source, for each profile**, find jobs and apply (section 4). Stop at `perSourcePerProfile` applications for that pair (default 10), then go on to the next pair. A source that is not a search (such as "LinkedIn saved jobs") counts as one list: up to the limit, whatever the profile.
 
+**Before the run starts, tell the user the order and the numbers**, one line per source, in the order you will go. For example:
+
+> Up to 40 applications, in this order:
+> 1. LinkedIn saved jobs: up to 10
+> 2. LinkedIn search: Software Developer 10, Senior Software Developer 10
+> 3. Indeed: Software Developer 10
+
+If `searchPlan` has no profiles or no sources, ask for them first (onboarding step 3) and save them with `save_search_plan`.
+
 - After each pair, give one line: "<source> / <profile>: applied 7, skipped 5 (low score 3, account needed 2)".
 - At the end, give a short summary, and the list of jobs in `me/needs-account.md`.
 - If the user says something like "only LinkedIn today", "20 per profile" or "add Indeed", do it. If they want it to last, update the plan with `save_search_plan`.
