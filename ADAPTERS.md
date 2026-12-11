@@ -20,6 +20,8 @@ One row per job site tried with Formhand. Update the row when you apply on that 
 | JazzHR     | ats   | `*.applytojob.com`                                  | partly  | generic         | Fills fine, but some forms carry a visible reCAPTCHA v2 "Human Check" box (user only; `includeHidden` shows it as a g-recaptcha-response field). |
 | SmartRecruiters | ats | `jobs.smartrecruiters.com/oneclick-ui`            | fails   | -               | The oneclick-ui form is built from shadow-DOM web components: `get_form` returns 0 fields. Needs an adapter. |
 | ADP Workforce Now | ats | `workforcenow.adp.com`                          | fails   | -               | Apply opens a candidate sign-in (name, email, mobile, reCAPTCHA-backed Continue) that leads to an account / emailed code: user only. |
+| Google Forms | ats | `docs.google.com/forms`                            | partly  | `google-forms.js` | Text, radio and checkbox questions fill with the generic adapter. Dropdowns (`div[role=listbox]`) are listed by the adapter with their options, but the pick does not land yet (the real click on the open list misses); dropdowns are usually optional, so submit without them. After Submit the page first reloads `viewform?fbzx=...`; call `get_form` again: success is `/formResponse` with a "Submit another response" button. Many Indian "internship program" posts use a form that asks to join a WhatsApp group: answer it in text, the user joins the group. |
+| Internshala | ats | `internshala.com`                                  | fails   | none            | Needs the user to be logged in; when not, Apply goes to the sign-up page. Not tried logged in yet. |
 
 ## Several agents at once
 
