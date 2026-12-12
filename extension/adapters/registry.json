@@ -2,5 +2,7 @@
   { "match": "^https://www\\.linkedin\\.com/", "file": "linkedin.js", "kind": "board" },
   { "match": "^https://(job-boards|boards)(\\.eu)?\\.greenhouse\\.io/", "file": "greenhouse.js", "kind": "ats" },
   { "match": "^https://jobs\\.ashbyhq\\.com/", "file": "ashby.js", "kind": "ats" },
-  { "match": "^https://ats\\.rippling\\.com/", "file": "rippling.js", "kind": "ats" }
+  { "match": "^https://ats\\.rippling\\.com/", "file": "rippling.js", "kind": "ats" },
+  { "match": "^https://docs\\.google\\.com/forms/", "file": "googleforms.js", "kind": "ats" },
+  { "match": "^https://www\\.naukri\\.com/", "file": "naukri.js", "kind": "board" }
 ]
