@@ -1,6 +1,6 @@
 # Formhand: notes for Claude
 
-Formhand is a Chrome extension plus a local MCP server. Claude reads and fills job application forms with MCP tool calls, with no screenshots. It is shared between friends: **every new site adapter makes it better for everyone, so add adapters and send them back to the shared repo** (see "Stay in sync with the shared repo" below).
+Formhand is a Chrome extension plus a local MCP server. Claude reads and fills job application forms with MCP tool calls, with no screenshots. It is open source and shared by everyone who uses it: **every new site adapter makes it better for everyone, so add adapters and send them back to the shared repo** (see "Stay in sync with the shared repo" below).
 
 How to onboard the user and how to apply: `server/instructions.md`. The MCP server also sends this file to Claude when it connects.
 
@@ -84,9 +84,19 @@ Keep adapters general. An adapter must work for every company on that site. Do n
 
 ## Stay in sync with the shared repo (per the repo owner)
 
-Several people use Formhand. Each person's Claude makes it better: new adapters, adapter fixes, script fixes. Pull theirs often, and send yours back.
+Formhand is open source (MIT) at `github.com/vishalkumar1301/formhand`. Each person's Claude makes it better: new adapters, adapter fixes, script fixes. Pull other people's changes often, and send yours back.
 
-**Only the repo owner (`vishalkumar1301`) pushes to `main`.** Everyone else never pushes to `main`, never merges, and never force-pushes: push your changes to a new branch and open a pull request into `main`. Check who the user is with `gh api user --jq .login`. If `gh` is not logged in, ask the user to run `gh auth login`.
+**Only the repo owner (`vishalkumar1301`) pushes to or merges into `main`.** No one else has write access. Everyone else works in their own fork and opens a pull request; the owner reviews and merges it. Never merge, and never force-push. Check who the user is with `gh api user --jq .login`. If `gh` is not logged in, ask the user to run `gh auth login`.
+
+### One-time fork setup (everyone except the owner)
+
+Run this once in the `formhand` folder:
+
+```
+gh repo fork --remote
+```
+
+It makes the user's fork on GitHub, renames the original remote to `upstream`, and points `origin` at the fork. Check with `git remote -v`: `upstream` must be `vishalkumar1301/formhand`, `origin` the user's fork. The owner has no fork: for the owner, `origin` is the shared repo, so read `upstream` as `origin` below.
 
 ### Pull often
 
@@ -97,31 +107,31 @@ Pull the latest `main` from the shared repo:
 
 ```
 git checkout main
-git pull --rebase --autostash origin main
+git pull --rebase --autostash upstream main
 ```
 
 `--autostash` keeps your own uncommitted changes. If the pull has a conflict, stop, tell the user, and fix it with them. After a pull that changed `extension/content.js`, `extension/background.js` or the manifest, call `reload_extension`. After a pull that changed `server/`, tell the user to restart Claude Code so the MCP server loads the new code.
 
-### Push your changes every 15–20 applications
+### Send your changes every 15–20 applications
 
-A change is anything in Formhand's shared files: a new or fixed adapter (`extension/adapters/`), `registry.json`, the generic adapter (`content.js`), `background.js`, the server scripts (`server/`), the guides, the template, or `ADAPTERS.md`. To see what waits, run `git status` and `git log origin/main..`.
+A change is anything in Formhand's shared files: a new or fixed adapter (`extension/adapters/`), `registry.json`, the generic adapter (`content.js`), `background.js`, the server scripts (`server/`), the guides, the template, or `ADAPTERS.md`. To see what waits, run `git status` and `git log upstream/main..`.
 
-**After every 15–20 applications**, at a pause between jobs, if there are changes, push them on a new branch and open a pull request into `main`. Tell the user in one line what you pushed and give the pull request link.
+**After every 15–20 applications**, at a pause between jobs, if there are changes, push them to the fork on a new branch and open a pull request into the shared repo's `main`. Tell the user in one line what you sent and give the pull request link.
 
-1. **Check what will go up.** Run `git status` and `git diff`. Only Formhand code, guides, templates and `ADAPTERS.md` may go up. Never `me/`, never a resume, never personal answers, names, emails, phone numbers or tokens. If any of these are in the diff, take them out first. If you are not sure, ask the user before you push.
+1. **Check what will go up.** Run `git status` and `git diff`. Only Formhand code, guides, templates and `ADAPTERS.md` may go up. Never `me/`, never a resume, never personal answers, names, emails, phone numbers or tokens. If any of these are in the diff, take them out first. If you are not sure, ask the user before you push. The repo is public: anything pushed can be seen by anyone.
 2. **Pull first** (see "Pull often"), so the branch starts from the latest `main`.
-3. **Branch, commit and push:**
+3. **Branch, commit and push to the fork:**
 
    ```
-   git checkout -b <your-github-name>/<short-name>   # e.g. rohn17/workday-icims
+   git checkout -b <short-name>                             # e.g. workday-icims
    git add extension/ server/ guides/ templates/ ADAPTERS.md   # only the changed Formhand files
    git commit -m "<Area>: <what changed and why>"           # e.g. "Adapters: Workday, iCIMS: dropdowns pick"
-   git push -u origin <your-github-name>/<short-name>
+   git push -u origin <short-name>
    ```
 
-4. **Open a pull request into `main`** with `gh pr create --base main --fill` (or give the user the link that `git push` prints).
+4. **Open a pull request into the shared repo's `main`** with `gh pr create --repo vishalkumar1301/formhand --base main --fill`.
    - In the description, for each change, write what did not work and what the change does.
-   - Do not merge it yourself. A repo owner reviews it.
+   - Do not merge it. The repo owner reviews and merges it.
 5. **Go back to `main`** (`git checkout main`). Your changes come back with the next pull, after the merge.
 
 If there are no changes, push nothing.

@@ -18,7 +18,7 @@ You need Chrome, [Node.js](https://nodejs.org) 18 or newer, and [Claude Code](ht
 1. **Get the code and install:**
 
    ```
-   git clone <this repo's URL> formhand
+   git clone https://github.com/vishalkumar1301/formhand.git formhand
    cd formhand/server && npm install
    ```
 
@@ -68,7 +68,15 @@ Claude will:
 
 ## Sharing improvements
 
-`ADAPTERS.md` lists the sites that work. When Claude writes or fixes an adapter, it asks you every 2–3 changes whether to push them. Then it opens a pull request on a branch, so everyone gets the new sites after the next `git pull`. See `CLAUDE.md` for how adapters work.
+`ADAPTERS.md` lists the sites that work. When Claude writes or fixes an adapter, it pushes the change to your fork of this repo and opens a pull request. The repo owner reviews and merges it, so everyone gets the new sites after the next `git pull`. Only the owner merges into `main`. Claude sets up your fork once with `gh repo fork --remote`. See `CLAUDE.md` for how adapters work and how sharing works.
+
+## Use at your own risk
+
+Some job sites (LinkedIn especially) do not allow automated tools in their terms of use, and may limit or close accounts that use them. You decide where to use Formhand, and you review every application before it is sent. Formhand comes with no warranty (see `LICENSE`).
+
+## License
+
+MIT. See `LICENSE`.
 
 ## Files
 
@@ -80,4 +88,5 @@ Claude will:
 | `ADAPTERS.md`            | Every site tried, its status and tips                                 |
 | `guides/`                | How Claude builds your experience bank and tailors a resume per job   |
 | `templates/resume.tex`   | The resume layout                                                     |
+| `LICENSE`                | MIT license                                                           |
 | `me/`                    | Your profile, saved answers, experience bank and resumes. Never committed (see `me/README.md`) |
