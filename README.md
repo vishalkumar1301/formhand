@@ -28,6 +28,7 @@ You need Chrome, [Node.js](https://nodejs.org) 18 or newer, [Claude Code](https:
    1. In Chrome, open `chrome://extensions`.
    2. Turn on **Developer mode**.
    3. Click **Load unpacked** and choose the `formhand/extension/` folder.
+   4. Check that its ID is `akfihlgfglkifejhphkgdooinbkpagco`. The server talks only to that ID, so other extensions cannot reach it.
 
 3. **Add the MCP server to Claude Code.** Run this from the `formhand` folder:
 
@@ -48,7 +49,9 @@ gh repo fork --remote
 git remote -v
 ```
 
-`origin` must now be your fork, and `upstream` must be `vishalkumar1301/formhand`. Nothing else changes: use Formhand as before. Or just tell Claude "switch Formhand to my fork": the steps are in `CLAUDE.md`.
+`origin` must now be your fork, and `upstream` must be `vishalkumar1301/formhand`. Nothing else changes: use Formhand as before.
+
+**After the 2026-12-19 pull, load the extension again once.** The extension now has a fixed ID, and the server accepts only that ID. In `chrome://extensions`, click **Remove** on Formhand, then **Load unpacked** the `formhand/extension/` folder again, and restart Claude Code. Your saved passwords in the Keychain stay. Or just tell Claude "switch Formhand to my fork": the steps are in `CLAUDE.md`.
 
 ## Using it
 

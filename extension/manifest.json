@@ -2,6 +2,7 @@
   "manifest_version": 3,
   "name": "Formhand",
   "version": "0.1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtj+xHgb6marOMAtKQu18Gx85In3z6dkHHEGjnfvamhuvH5xGzLGbNfprB51roi74qQ1BmQ688H6K/JvMPCli9o+SJGvf2X1l3J+8wmR9gsRGcmQr81GUUCVFDcbMF4W7YOpqOf8xBORRUJUpO2hg8PzsxbzZdmYLNYW3HSG8u8DlrX7WCZBspM7OsX0RwEgjaxA6LfWwOQT7Tzj9gauEJXNsnX2w96r6tf8BSE5W1hUG/dq4qjChxQHA4kbiKmoI8XtLAwJ1+p3RrQ4H6yOVRHxKRynNZBdiR3MnQaBl0OoEVLibqUaUkOzGL22Q84QaOhlqTbO97cSlwy5QUIRe8wIDAQAB",
   "description": "Lets Claude Code read and fill job application forms through a local MCP server.",
   "permissions": ["tabs", "scripting", "webNavigation", "alarms", "debugger"],
   "host_permissions": ["<all_urls>"],

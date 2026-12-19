@@ -26,13 +26,16 @@ const pending = new Map(); // id -> { resolve, reject, timer }
 // as the other one exits. Until then, tool calls say why they can't reach the extension.
 let portBusy = false;
 const RETRY_MS = 5000;
+const EXTENSION_ORIGIN = "chrome-extension://akfihlgfglkifejhphkgdooinbkpagco";
 
 function listen() {
   const wss = new WebSocketServer({
     host: "127.0.0.1",
     port: PORT,
-    // Only the Chrome extension may connect. Web pages cannot fake the Origin header.
-    verifyClient: ({ origin }) => typeof origin === "string" && origin.startsWith("chrome-extension://"),
+    // Only the Formhand extension may connect: not web pages (they cannot fake the Origin header), and not
+    // other Chrome extensions (they could read Fill password's Keychain items). The ID comes from "key" in
+    // extension/manifest.json, so it is the same for everyone. Keep the two in step.
+    verifyClient: ({ origin }) => origin === EXTENSION_ORIGIN,
   });
   wss.on("listening", () => {
     if (portBusy) console.error(`[formhand] port ${PORT} is free again: listening`);
