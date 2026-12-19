@@ -13,14 +13,16 @@ Your data stays on your computer, in `me/`. That folder is never committed.
 
 ## Setup (once, about 5 minutes)
 
-You need Chrome, [Node.js](https://nodejs.org) 18 or newer, and [Claude Code](https://claude.com/claude-code). For tailored resumes you also need [tectonic](https://tectonic-typesetting.github.io) (`brew install tectonic` on macOS).
+You need Chrome, [Node.js](https://nodejs.org) 18 or newer, [Claude Code](https://claude.com/claude-code), a GitHub account and the [GitHub CLI](https://cli.github.com) (`brew install gh`, then `gh auth login`). For tailored resumes you also need [tectonic](https://tectonic-typesetting.github.io) (`brew install tectonic` on macOS).
 
-1. **Get the code and install:**
+1. **Fork the repo, get the code and install.** Your fork is your own copy on GitHub: you use Formhand from it, and you send your new adapters back from it.
 
    ```
-   git clone https://github.com/vishalkumar1301/formhand.git formhand
+   gh repo fork vishalkumar1301/formhand --clone
    cd formhand/server && npm install
    ```
+
+   This makes your fork, downloads it into a `formhand` folder, and links it to the shared repo as `upstream`, so you get everyone's new adapters with `git pull upstream main`.
 
 2. **Load the extension:**
    1. In Chrome, open `chrome://extensions`.
@@ -36,6 +38,17 @@ You need Chrome, [Node.js](https://nodejs.org) 18 or newer, and [Claude Code](ht
 4. **Start Claude Code in the `formhand` folder** and approve the `formhand` server. The extension icon shows a green **on** badge when it is connected. Starting in this folder is best: Claude then also reads `CLAUDE.md`, which tells it how to write site adapters.
 
 5. **Say "set me up"** (or just "apply to jobs"). Claude reads Formhand's instructions and starts onboarding.
+
+### Already using Formhand from a clone of the shared repo?
+
+From 2026-12-19, only the repo owner can push to the shared repo. To keep using Formhand and keep sharing adapters, switch your folder to a fork once. Your `me/` data stays as it is. In your `formhand` folder:
+
+```
+gh repo fork --remote
+git remote -v
+```
+
+`origin` must now be your fork, and `upstream` must be `vishalkumar1301/formhand`. Nothing else changes: use Formhand as before. Or just tell Claude "switch Formhand to my fork": the steps are in `CLAUDE.md`.
 
 ## Using it
 

@@ -24,6 +24,7 @@ Read these guides when you reach their step:
   - **Single resume:** upload their one resume (`basics.resumePath`) to every job. Jobs are scored against that resume, so only jobs that match it get through.
 
   Save the choice with `set_resume_mode`. For "single", if the tool asks for `resumeText`, read the resume PDF and pass its full text. This choice wins over an older saved rule about resumes.
+- Check the fork before the first application. Run `gh api user --jq .login` and `git remote -v` in `{{ROOT}}`. If the user is not `vishalkumar1301` and there is no `upstream` remote, the folder is still a plain clone of the shared repo: say so in one line and run the one-time fork setup in `CLAUDE.md` ("One-time fork setup"). Without it, the user cannot send adapters back.
 - Pull the latest `main` in `{{ROOT}}` before the first application, as "Stay in sync with the shared repo" in `CLAUDE.md` says. New adapters and fixes from other users arrive that way.
 
 ## 2. Onboarding: only the basics now, the rest while applying

@@ -90,7 +90,7 @@ Formhand is open source (MIT) at `github.com/vishalkumar1301/formhand`. Each per
 
 ### One-time fork setup (everyone except the owner)
 
-Run this once in the `formhand` folder:
+A user who set up with `gh repo fork vishalkumar1301/formhand --clone` (README "Setup") already has this. A user who cloned the shared repo directly (older setup) runs this once in the `formhand` folder; `me/` is not touched:
 
 ```
 gh repo fork --remote
