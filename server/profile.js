@@ -35,7 +35,47 @@ export const BASICS = {
 export const DEFAULT_PER_RUN = 10;
 const emptyPlan = () => ({ profiles: [], sources: [], perSourcePerProfile: DEFAULT_PER_RUN, notes: "" });
 
-const empty = () => ({ basics: {}, searchPlan: null, scoring: null, resumeMode: null, answers: [], rules: [] });
+const empty = () => ({ basics: {}, searchPlan: null, scoring: null, resumeMode: null, adapters: {}, answers: [], rules: [] });
+
+// Resume and scoring adapters: strategy files (markdown) that say how to tailor a resume and how to score a job.
+// Shared ones live in resume-adapters/ and scoring-adapters/ (in git); private ones in me/resume-adapters/ and
+// me/scoring-adapters/. Each shared folder's CLAUDE.md names the repo default. The user's own pick is saved
+// here (adapters.resume / adapters.scoring, a path relative to the Formhand folder) and wins over the default.
+export const ADAPTER_DIRS = {
+  resume: ["resume-adapters", "me/resume-adapters"],
+  scoring: ["scoring-adapters", "me/scoring-adapters"],
+};
+export const DEFAULT_ADAPTERS = { resume: "resume-adapters/tech-ats.md", scoring: "scoring-adapters/tech-terms.md" };
+
+const listAdapters = (kind) =>
+  ADAPTER_DIRS[kind].flatMap((d) => {
+    const dir = path.join(ROOT, d);
+    if (!fs.existsSync(dir)) return [];
+    return fs.readdirSync(dir).filter((f) => f.endsWith(".md") && f !== "CLAUDE.md").map((f) => `${d}/${f}`);
+  });
+
+export function adaptersSummary(p = loadProfile()) {
+  const out = {};
+  for (const kind of Object.keys(ADAPTER_DIRS)) {
+    const chosen = p.adapters?.[kind];
+    const ok = chosen && fs.existsSync(path.join(ROOT, chosen));
+    out[kind] = { inUse: ok ? chosen : DEFAULT_ADAPTERS[kind], chosenByUser: !!ok, available: listAdapters(kind) };
+  }
+  return out;
+}
+
+export function setAdapter(kind, file) {
+  if (!ADAPTER_DIRS[kind]) throw new Error(`Unknown adapter kind "${kind}". Use "resume" or "scoring".`);
+  const rel = path.posix.normalize(file.replace(/^\.?\//, "")); // no "../" tricks out of the folder
+  if (!ADAPTER_DIRS[kind].some((d) => rel.startsWith(d + "/")) || !rel.endsWith(".md")) {
+    throw new Error(`A ${kind} adapter is a .md file in ${ADAPTER_DIRS[kind].join(" or ")}.`);
+  }
+  if (!fs.existsSync(path.join(ROOT, rel))) throw new Error(`No file at ${rel}. Write the adapter first.`);
+  const p = loadProfile();
+  p.adapters = { ...(p.adapters || {}), [kind]: rel };
+  write(p);
+  return { adapters: adaptersSummary(p) };
+}
 
 export function loadProfile() {
   if (!fs.existsSync(PROFILE_PATH)) return empty();
@@ -62,6 +102,7 @@ export function profileSummary() {
     searchPlan: p.searchPlan,
     scoring: p.scoring,
     resumeMode: p.resumeMode, // the last choice; ask again at the start of each session
+    adapters: adaptersSummary(p), // the resume and scoring adapters in use, and the ones available
     hasExperienceBank: fs.existsSync(BANK_PATH),
     experienceBankPath: BANK_PATH,
     resumesDir: RESUMES_DIR,

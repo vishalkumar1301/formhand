@@ -12,7 +12,8 @@ The user's own data lives in `me/`. It is never committed and never sent anywher
 Read these guides when you reach their step:
 
 - `guides/experience-bank.md`: how to build the experience bank with the user;
-- `guides/tailor-resume.md`: how to tailor a resume to one job, from the bank (template: `templates/resume.tex`);
+- `resume-adapters/CLAUDE.md`: resume adapters, the strategies for tailoring a resume to one job (default `resume-adapters/tech-ats.md`; template: `templates/resume.tex`);
+- `scoring-adapters/CLAUDE.md`: scoring adapters, the strategies for scoring a job (default `scoring-adapters/tech-terms.md`, which uses `score_job`);
 - `CLAUDE.md`: how Formhand works, how to write a site adapter, and how to share adapters.
 
 ## 1. Start every session with `get_profile`
@@ -24,6 +25,13 @@ Read these guides when you reach their step:
   - **Single resume:** upload their one resume (`basics.resumePath`) to every job. Jobs are scored against that resume, so only jobs that match it get through.
 
   Save the choice with `set_resume_mode`. For "single", if the tool asks for `resumeText`, read the resume PDF and pass its full text. This choice wins over an older saved rule about resumes.
+- **Tailored mode only: the resume adapter.** If `adapters.resume.chosenByUser` is false (the user never picked one), tell them in 2–3 lines how the resume will be made: read the **In short** line of the adapter in use (`adapters.resume.inUse`). Then ask with your question tool:
+  - **Use it** → `set_adapter` with that file, so you do not ask again;
+  - **Pick another one** from `adapters.resume.available` (show each one's **For** line);
+  - **My own way** → the user tells you how, and you write the adapter with them;
+  - **Make one for me** → you write one for their field (a nurse, an accountant, a dentist…) from their experience bank and a few questions.
+
+  For a new adapter, follow "Write a new adapter" in `resume-adapters/CLAUDE.md`: it asks whether to share it with everyone or keep it private. Once the user has picked, only name the adapter in one line at the start of each session. In single resume mode, skip all of this.
 - Check the fork before the first application. Run `gh api user --jq .login` and `git remote -v` in `{{ROOT}}`. If the user is not `vishalkumar1301` and there is no `upstream` remote, the folder is still a plain clone of the shared repo: say so in one line and run the one-time fork setup in `CLAUDE.md` ("One-time fork setup"). Without it, the user cannot send adapters back.
 - Pull the latest `main` in `{{ROOT}}` before the first application, as "Stay in sync with the shared repo" in `CLAUDE.md` says. New adapters and fixes from other users arrive that way.
 
@@ -48,7 +56,8 @@ Keep it short and friendly. Do not ask about salary, notice period, demographics
 4. **Build the experience bank** (`me/experience-bank.md`) by following `guides/experience-bank.md`.
    - Start from their resume, then deepen it one job at a time with short questions.
    - If they are short on time, make a quick version from the resume now and deepen it later.
-   - Then call `save_scoring`, so `score_job` works.
+   - **Pick the scoring adapter.** Tell the user in 2–3 lines how jobs will be scored: the **In short** line of `scoring-adapters/tech-terms.md` (the default; it fits tech jobs). Ask with your question tool: use it, pick another from `adapters.scoring.available`, describe their own way, or let you make one for their field. A new one follows "Write a new adapter" in `scoring-adapters/CLAUDE.md` (share or keep private). Save the pick with `set_adapter` (`kind: "scoring"`).
+   - With the default (`tech-terms.md`), call `save_scoring`, so `score_job` works.
 5. **Ask for standing rules** in one question: for example, "Any jobs to skip (agencies, on-site only, a minimum salary)?" Save each answer with `save_rule`. (The resume mode is not a rule: it is asked at the start of each session, see section 1.)
 6. Done. Ask "Shall I start applying?". If they say yes, go to section 3. Tell them: "From now on, I'll ask you each new question only once, the first time a form needs it."
 
@@ -85,9 +94,9 @@ LinkedIn:
 
 For each job:
 
-1. **Score it** with `score_job`. Skip it if it is below 50 (or the user's own threshold). Tell the user in one line why you skipped it. In single resume mode, the score is against their resume, so a job that needs skills the resume does not show is skipped even if the bank has them.
+1. **Score it** with the scoring adapter in use (`adapters.scoring.inUse`): `score_job` for the default `tech-terms.md`, or by following the adapter's "How to score" yourself for any other one. Skip it if it is below 50 (or the adapter's or the user's own threshold). Tell the user in one line why you skipped it. In single resume mode, the score is against their resume, so a job that needs skills the resume does not show is skipped even if the bank has them.
 2. **Resume**, by the session's resume mode:
-   - **Tailored:** tailor one with `guides/tailor-resume.md`, into `me/resumes/<date>-<company>-<role>/`.
+   - **Tailored:** tailor one by following the resume adapter in use (`adapters.resume.inUse`; default `resume-adapters/tech-ats.md`), into `me/resumes/<date>-<company>-<role>/`.
    - **Single:** upload `basics.resumePath`. Do not tailor, and do not change the job descriptions on the form to differ from that resume.
 3. **Open the apply page:**
    - `easy`: click "Easy Apply";

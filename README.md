@@ -104,7 +104,9 @@ MIT. See `LICENSE`.
 | `extension/`             | Chrome extension: reads and fills forms; `adapters/` per site         |
 | `CLAUDE.md`              | Notes for Claude: architecture, writing adapters, sharing them        |
 | `ADAPTERS.md`            | Every site tried, its status and tips                                 |
-| `guides/`                | How Claude builds your experience bank and tailors a resume per job   |
+| `guides/`                | How Claude builds your experience bank                                |
+| `resume-adapters/`       | Strategies for tailoring a resume to a job (default: tech jobs). Pick one, or have Claude write one for your field |
+| `scoring-adapters/`      | Strategies for scoring a job before applying (default: tech jobs). Same idea |
 | `templates/resume.tex`   | The resume layout                                                     |
 | `LICENSE`                | MIT license                                                           |
 | `me/`                    | Your profile, saved answers, experience bank and resumes. Never committed (see `me/README.md`) |

@@ -24,7 +24,9 @@ Claude Code → (stdio MCP) → `server/index.js` → (WebSocket `127.0.0.1:8765
 | `extension/background.js`  | Service worker: routes commands to tabs and frames, real input, captcha guard              |
 | `extension/adapters/`      | Site adapters, and `registry.json` (URL regex → adapter file)                              |
 | `ADAPTERS.md`              | Every site tried, with its status and notes                                                |
-| `guides/`                  | `experience-bank.md` (build the user's bank), `tailor-resume.md` (one resume per job)      |
+| `guides/`                  | `experience-bank.md` (build the user's bank)                                               |
+| `resume-adapters/`         | Resume adapters: strategies for tailoring a resume to one job. Default `tech-ats.md`; see its `CLAUDE.md` |
+| `scoring-adapters/`        | Scoring adapters: strategies for scoring a job. Default `tech-terms.md` (`score_job`); see its `CLAUDE.md` |
 | `templates/resume.tex`     | The resume layout (LaTeX; build with tectonic)                                             |
 | `me/`                      | The user's own data: profile, experience bank, resumes. **Never commit it** (only `me/README.md` is in git). |
 
@@ -118,13 +120,13 @@ A change is anything in Formhand's shared files: a new or fixed adapter (`extens
 
 **After every 15–20 applications**, at a pause between jobs, if there are changes, push them to the fork on a new branch and open a pull request into the shared repo's `main`. Tell the user in one line what you sent and give the pull request link.
 
-1. **Check what will go up.** Run `git status` and `git diff`. Only Formhand code, guides, templates and `ADAPTERS.md` may go up. Never `me/`, never a resume, never personal answers, names, emails, phone numbers or tokens. If any of these are in the diff, take them out first. If you are not sure, ask the user before you push. The repo is public: anything pushed can be seen by anyone.
+1. **Check what will go up.** Run `git status` and `git diff`. Only Formhand code, guides, templates, shared resume and scoring adapters, and `ADAPTERS.md` may go up. Never `me/`, never a resume, never personal answers, names, emails, phone numbers or tokens. If any of these are in the diff, take them out first. If you are not sure, ask the user before you push. The repo is public: anything pushed can be seen by anyone.
 2. **Pull first** (see "Pull often"), so the branch starts from the latest `main`.
 3. **Branch, commit and push to the fork:**
 
    ```
    git checkout -b <short-name>                             # e.g. workday-icims
-   git add extension/ server/ guides/ templates/ ADAPTERS.md   # only the changed Formhand files
+   git add extension/ server/ guides/ templates/ resume-adapters/ scoring-adapters/ ADAPTERS.md   # only the changed Formhand files
    git commit -m "<Area>: <what changed and why>"           # e.g. "Adapters: Workday, iCIMS: dropdowns pick"
    git push -u origin <short-name>
    ```
@@ -135,3 +137,18 @@ A change is anything in Formhand's shared files: a new or fixed adapter (`extens
 5. **Go back to `main`** (`git checkout main`). Your changes come back with the next pull, after the merge.
 
 If there are no changes, push nothing.
+
+### Reviewing a pull request (the owner only)
+
+To keep a pull request but leave out one file (for example a resume or scoring adapter not to keep): GitHub cannot drop a single file, so remove it on the contributor's branch, then merge.
+
+```
+gh pr checkout <number>
+git rm <file>            # or git checkout main -- <file> to undo their change to a file that was already there
+git commit -m "Leave out <file>"
+git push                 # goes to the contributor's fork branch ("Allow edits by maintainers" is on by default)
+gh pr merge <number> --merge
+git checkout main && git pull
+```
+
+If the push is refused (the contributor turned off maintainer edits), ask them to remove the file, or merge and delete it in a follow-up commit. Tell the contributor in a comment why the file was left out.

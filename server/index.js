@@ -9,7 +9,7 @@ import { z } from "zod";
 import fs from "node:fs";
 import path from "node:path";
 import { scoreJob } from "./score.js";
-import { BASICS, profileSummary, saveBasics, saveAnswer, saveRule, saveScoring, saveSearchPlan, setResumeMode } from "./profile.js";
+import { BASICS, profileSummary, saveBasics, saveAnswer, saveRule, saveScoring, saveSearchPlan, setResumeMode, setAdapter } from "./profile.js";
 
 const PORT = Number(process.env.FORMHAND_PORT || 8765);
 const TIMEOUT_MS = 120000; // real clicks take ~1-2 s each; long forms need time
@@ -182,6 +182,16 @@ server.tool(
 );
 
 server.tool(
+  "set_adapter",
+  "Save the user's own pick of a resume adapter (how to tailor a resume) or a scoring adapter (how to score a job). file: the adapter's path inside the Formhand folder, e.g. \"resume-adapters/tech-ats.md\" (shared) or \"me/resume-adapters/dentist.md\" (private). The pick wins over the repo default named in the folder's CLAUDE.md. get_profile shows the adapters in use.",
+  {
+    kind: z.enum(["resume", "scoring"]),
+    file: z.string(),
+  },
+  run(({ kind, file }) => setAdapter(kind, file)),
+);
+
+server.tool(
   "list_tabs",
   "List the open Chrome tabs (id, title, url, active).",
   {},
@@ -268,7 +278,7 @@ server.tool(
 
 server.tool(
   "score_job",
-  "Score a job 0–100 against the user's experience bank (me/experience-bank.md), or in single resume mode against their resume (me/resume.txt). Apply at 50+, skip below (unless the user's rules say another number). Give a tabId (the job page: a board adapter such as LinkedIn supplies the description) or pass title + description yourself. Returns the score, its parts, matched skills, gaps and flags.",
+  "The scoring of the default scoring adapter (scoring-adapters/tech-terms.md): use it only when that adapter is in use (get_profile → adapters.scoring). Score a job 0–100 against the user's experience bank (me/experience-bank.md), or in single resume mode against their resume (me/resume.txt). Apply at 50+, skip below (unless the user's rules say another number). Give a tabId (the job page: a board adapter such as LinkedIn supplies the description) or pass title + description yourself. Returns the score, its parts, matched skills, gaps and flags.",
   {
     tabId,
     title: z.string().optional(),

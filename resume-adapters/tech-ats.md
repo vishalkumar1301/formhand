@@ -1,4 +1,8 @@
-# Guide: tailor a resume to one job
+# Resume adapter: tech-ats (the default)
+
+- **For:** software and other tech jobs that go through an ATS.
+- **In short (tell the user this):** "I pick only true points from your experience bank, use the job post's own keywords and spelling, put the best match first in each job, and keep it to 1–2 plain pages that pass the ATS, a recruiter's 10-second skim, a hiring manager's read and the interviews."
+- **Author:** vishalkumar1301.
 
 Build a resume for one job from `me/experience-bank.md`. It must pass four tests:
 
