@@ -15,4 +15,4 @@ What the tool does, so you can explain a score to the user:
 - **Then factors:** years asked vs the user's years; role types outside their profile; a main language they do not use, required as a must-have; and each must-have skill they lack (1 → x0.95, 2 → x0.85, 3 → x0.75, 4+ → x0.65).
 - **Threshold:** apply at 50 or more, unless the user's rules say another number.
 
-The term list covers tech jobs only. For other fields, write a new scoring adapter (see `CLAUDE.md` in this folder).
+The term list covers tech jobs only. For other fields, write a new scoring adapter (see `AGENTS.md` in this folder).

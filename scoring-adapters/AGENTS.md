@@ -27,6 +27,6 @@ Private adapters live in `me/scoring-adapters/` (not in git) and are not listed 
 3. A new adapter is scored by Claude, not by `score_job`: Claude reads the job and the bank and follows the adapter. Tell the user the score and its parts in one line.
 4. Keep it general: no names, employers or other personal data in the file. Those come from the experience bank and the profile.
 5. Ask the user: **share it with everyone, or keep it private?**
-   - **Share:** save it here as `scoring-adapters/<name>.md` and add its row to the table above. It goes up with the next pull request (see "Stay in sync with the shared repo" in the top `CLAUDE.md`). The repo owner reviews it, and may keep it or leave it out.
+   - **Share:** save it here as `scoring-adapters/<name>.md` and add its row to the table above. It goes up with the next pull request (see "Stay in sync with the shared repo" in the top `AGENTS.md`). The repo owner reviews it, and may keep it or leave it out.
    - **Private:** save it as `me/scoring-adapters/<name>.md`. It never leaves the user's computer.
 6. Call `set_adapter` with `kind: "scoring"` and the file's path, so it is used from now on.

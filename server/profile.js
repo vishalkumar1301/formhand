@@ -39,7 +39,7 @@ const empty = () => ({ basics: {}, searchPlan: null, scoring: null, resumeMode: 
 
 // Resume and scoring adapters: strategy files (markdown) that say how to tailor a resume and how to score a job.
 // Shared ones live in resume-adapters/ and scoring-adapters/ (in git); private ones in me/resume-adapters/ and
-// me/scoring-adapters/. Each shared folder's CLAUDE.md names the repo default. The user's own pick is saved
+// me/scoring-adapters/. Each shared folder's AGENTS.md names the repo default. The user's own pick is saved
 // here (adapters.resume / adapters.scoring, a path relative to the Formhand folder) and wins over the default.
 export const ADAPTER_DIRS = {
   resume: ["resume-adapters", "me/resume-adapters"],
@@ -51,7 +51,7 @@ const listAdapters = (kind) =>
   ADAPTER_DIRS[kind].flatMap((d) => {
     const dir = path.join(ROOT, d);
     if (!fs.existsSync(dir)) return [];
-    return fs.readdirSync(dir).filter((f) => f.endsWith(".md") && f !== "CLAUDE.md").map((f) => `${d}/${f}`);
+    return fs.readdirSync(dir).filter((f) => f.endsWith(".md") && !["AGENTS.md", "CLAUDE.md"].includes(f)).map((f) => `${d}/${f}`);
   });
 
 export function adaptersSummary(p = loadProfile()) {

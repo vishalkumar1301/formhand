@@ -1,6 +1,6 @@
 # Formhand: sites and adapters
 
-One row per job site tried with Formhand. Update the row when you apply on that site, and send it back with your adapter (see `CLAUDE.md`, "Share your adapter").
+One row per job site tried with Formhand. Update the row when you apply on that site, and send it back with your adapter (see `AGENTS.md`, "Stay in sync with the shared repo").
 
 - **Status:** `works` (MCP did the whole form), `partly` (some fields needed help; say which), `fails`.
 - **Adapter:** `generic` (only `content.js`), or the file in `extension/adapters/`.

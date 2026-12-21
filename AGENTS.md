@@ -25,8 +25,8 @@ Claude Code → (stdio MCP) → `server/index.js` → (WebSocket `127.0.0.1:8765
 | `extension/adapters/`      | Site adapters, and `registry.json` (URL regex → adapter file)                              |
 | `ADAPTERS.md`              | Every site tried, with its status and notes                                                |
 | `guides/`                  | `experience-bank.md` (build the user's bank)                                               |
-| `resume-adapters/`         | Resume adapters: strategies for tailoring a resume to one job. Default `tech-ats.md`; see its `CLAUDE.md` |
-| `scoring-adapters/`        | Scoring adapters: strategies for scoring a job. Default `tech-terms.md` (`score_job`); see its `CLAUDE.md` |
+| `resume-adapters/`         | Resume adapters: strategies for tailoring a resume to one job. Default `tech-ats.md`; see its `AGENTS.md` |
+| `scoring-adapters/`        | Scoring adapters: strategies for scoring a job. Default `tech-terms.md` (`score_job`); see its `AGENTS.md` |
 | `templates/resume.tex`     | The resume layout (LaTeX; build with tectonic)                                             |
 | `me/`                      | The user's own data: profile, experience bank, resumes. **Never commit it** (only `me/README.md` is in git). |
 

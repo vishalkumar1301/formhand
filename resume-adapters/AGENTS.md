@@ -25,6 +25,6 @@ Private adapters live in `me/resume-adapters/` (not in git) and are not listed h
 3. **Keep the truth rules** from `tech-ats.md` ("Truth rules") in every adapter: pick, never invent; keep the role honest; exact numbers; never change titles, employers or dates.
 4. Keep it general: no names, employers, numbers or other personal data in the file. Those come from the experience bank.
 5. Ask the user: **share it with everyone, or keep it private?**
-   - **Share:** save it here as `resume-adapters/<name>.md` and add its row to the table above. It goes up with the next pull request (see "Stay in sync with the shared repo" in the top `CLAUDE.md`). The repo owner reviews it, and may keep it or leave it out.
+   - **Share:** save it here as `resume-adapters/<name>.md` and add its row to the table above. It goes up with the next pull request (see "Stay in sync with the shared repo" in the top `AGENTS.md`). The repo owner reviews it, and may keep it or leave it out.
    - **Private:** save it as `me/resume-adapters/<name>.md`. It never leaves the user's computer.
 6. Call `set_adapter` with `kind: "resume"` and the file's path, so it is used from now on.

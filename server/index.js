@@ -183,7 +183,7 @@ server.tool(
 
 server.tool(
   "set_adapter",
-  "Save the user's own pick of a resume adapter (how to tailor a resume) or a scoring adapter (how to score a job). file: the adapter's path inside the Formhand folder, e.g. \"resume-adapters/tech-ats.md\" (shared) or \"me/resume-adapters/dentist.md\" (private). The pick wins over the repo default named in the folder's CLAUDE.md. get_profile shows the adapters in use.",
+  "Save the user's own pick of a resume adapter (how to tailor a resume) or a scoring adapter (how to score a job). file: the adapter's path inside the Formhand folder, e.g. \"resume-adapters/tech-ats.md\" (shared) or \"me/resume-adapters/dentist.md\" (private). The pick wins over the repo default named in the folder's AGENTS.md. get_profile shows the adapters in use.",
   {
     kind: z.enum(["resume", "scoring"]),
     file: z.string(),

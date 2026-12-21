@@ -15,7 +15,7 @@ Your data stays on your computer, in `me/`. That folder is never committed.
 
 ## Setup (once, about 5 minutes)
 
-You need Chrome, [Node.js](https://nodejs.org) 18 or newer, [Claude Code](https://claude.com/claude-code), a GitHub account and the [GitHub CLI](https://cli.github.com) (`brew install gh`, then `gh auth login`). For tailored resumes you also need [tectonic](https://tectonic-typesetting.github.io) (`brew install tectonic` on macOS).
+You need Chrome, [Node.js](https://nodejs.org) 18 or newer, [Claude Code](https://claude.com/claude-code) 2.1.277 or newer (it reads the `AGENTS.md` files), a GitHub account and the [GitHub CLI](https://cli.github.com) (`brew install gh`, then `gh auth login`). For tailored resumes you also need [tectonic](https://tectonic-typesetting.github.io) (`brew install tectonic` on macOS).
 
 1. **Fork the repo, get the code and install.** Your fork is your own copy on GitHub: you use Formhand from it, and you send your new adapters back from it.
 
@@ -38,7 +38,7 @@ You need Chrome, [Node.js](https://nodejs.org) 18 or newer, [Claude Code](https:
    claude mcp add formhand --scope user -- node "$(pwd)/server/index.js"
    ```
 
-4. **Start Claude Code in the `formhand` folder** and approve the `formhand` server. The extension icon shows a green **on** badge when it is connected. Starting in this folder is best: Claude then also reads `CLAUDE.md`, which tells it how to write site adapters.
+4. **Start Claude Code in the `formhand` folder** and approve the `formhand` server. The extension icon shows a green **on** badge when it is connected. Starting in this folder is best: Claude then also reads `AGENTS.md`, which tells it how to write site adapters.
 
 5. **Say "set me up"** (or just "apply to jobs"). Claude reads Formhand's instructions and starts onboarding.
 
@@ -53,7 +53,7 @@ git remote -v
 
 `origin` must now be your fork, and `upstream` must be `vishalkumar1301/formhand`. Nothing else changes: use Formhand as before.
 
-**After the 2026-12-19 pull, load the extension again once.** The extension now has a fixed ID, and the server accepts only that ID. In `chrome://extensions`, click **Remove** on Formhand, then **Load unpacked** the `formhand/extension/` folder again, and restart Claude Code. Or just tell Claude "switch Formhand to my fork": the steps are in `CLAUDE.md`.
+**After the 2026-12-19 pull, load the extension again once.** The extension now has a fixed ID, and the server accepts only that ID. In `chrome://extensions`, click **Remove** on Formhand, then **Load unpacked** the `formhand/extension/` folder again, and restart Claude Code. Or just tell Claude "switch Formhand to my fork": the steps are in `AGENTS.md`.
 
 ## Using it
 
@@ -86,7 +86,7 @@ Claude will:
 
 ## Sharing improvements
 
-`ADAPTERS.md` lists the sites that work. When Claude writes or fixes an adapter, it pushes the change to your fork of this repo and opens a pull request. The repo owner reviews and merges it, so everyone gets the new sites after the next `git pull`. Only the owner merges into `main`. Claude sets up your fork once with `gh repo fork --remote`. See `CLAUDE.md` for how adapters work and how sharing works.
+`ADAPTERS.md` lists the sites that work. When Claude writes or fixes an adapter, it pushes the change to your fork of this repo and opens a pull request. The repo owner reviews and merges it, so everyone gets the new sites after the next `git pull`. Only the owner merges into `main`. Claude sets up your fork once with `gh repo fork --remote`. See `AGENTS.md` for how adapters work and how sharing works.
 
 ## Use at your own risk
 
@@ -102,7 +102,7 @@ MIT. See `LICENSE`.
 |--------------------------|-----------------------------------------------------------------------|
 | `server/`                | MCP server: tools, onboarding instructions, profile, job score        |
 | `extension/`             | Chrome extension: reads and fills forms; `adapters/` per site         |
-| `CLAUDE.md`              | Notes for Claude: architecture, writing adapters, sharing them        |
+| `AGENTS.md`              | Notes for Claude: architecture, writing adapters, sharing them        |
 | `ADAPTERS.md`            | Every site tried, its status and tips                                 |
 | `guides/`                | How Claude builds your experience bank                                |
 | `resume-adapters/`       | Strategies for tailoring a resume to a job (default: tech jobs). Pick one, or have Claude write one for your field |
