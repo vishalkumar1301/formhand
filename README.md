@@ -1,5 +1,7 @@
 # Formhand
 
+**An open-source alternative to job application autofill extensions like Simplify**, driven by Claude Code: free, local, and you can read and change every line. (Formhand is not affiliated with Simplify.)
+
 Claude applies to jobs for you, in your own Chrome. Formhand is a Chrome extension plus a local MCP server. Claude Code reads each application form as data and fills it field by field, with no screenshots and no autofill guesswork.
 
 - **You onboard in a few minutes.** Claude asks only the basics (name, contact, resume, work authorization) and how you want to apply (job profiles, sites, how many per run).
