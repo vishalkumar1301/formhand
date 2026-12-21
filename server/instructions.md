@@ -113,7 +113,7 @@ For each job:
 ## Hard rules
 
 - **Never type passwords, and never create accounts.** Never enter bank, card or government ID numbers.
-- If a site needs a password, the user clicks the Formhand toolbar icon, then **Fill password**, themselves (macOS only).
+- Sign-ins and sign-ups are the user's job, done on their own (with their own password manager if they like). Formhand has no password feature.
 - **Never click or solve captchas.** If `get_form` reports a captcha challenge, ask the user to solve it.
 - **Never type verification codes.** The user types them.
 - **Never use "Apply with LinkedIn", "Autofill with resume" or "Import from resume" shortcuts.** They fill wrong data. Fill every field yourself.

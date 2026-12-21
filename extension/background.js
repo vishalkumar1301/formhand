@@ -12,11 +12,6 @@ function connect() {
   ws.onmessage = async (event) => {
     const msg = JSON.parse(event.data);
     if (msg.type === "ping") { ws.send(JSON.stringify({ type: "pong" })); return; }
-    if (msg.type === "server_result") {
-      const done = serverRequests.get(msg.reqId);
-      if (done) { serverRequests.delete(msg.reqId); done(msg); }
-      return;
-    }
     try {
       const result = await handle(msg.cmd, msg.args || {});
       ws.send(JSON.stringify({ id: msg.id, result }));
@@ -80,12 +75,6 @@ async function trusted(tabId, msg) {
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  // "Fill password": only from the popup, which only a person can click (never from a page or an MCP command).
-  if (msg && msg.formhandPassword) {
-    if (sender.tab || sender.url !== chrome.runtime.getURL("popup.html")) return;
-    fillPassword(msg.tabId).then(reply, (e) => reply({ ok: false, error: String(e.message || e) }));
-    return true;
-  }
   // Catch file inputs that a page creates and .click()s (LinkedIn "Upload resume"), so no file picker opens.
   // Runs in the page's own JS world, because the page calls input.click() there.
   if (msg && msg.formhandFileCatch && sender.tab) {
@@ -126,83 +115,6 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   trusted(sender.tab.id, msg).then(reply, (e) => reply({ ok: false, error: String(e.message || e) }));
   return true;
 });
-
-// ---------- Fill password (popup button only) ----------
-// The password lives in the macOS Keychain, service "Formhand – <site host>", account = the email on the page.
-// The server reads and writes the Keychain; the password passes only between Keychain, server, this worker and
-// the page. It is never part of an MCP tool result.
-
-const serverRequests = new Map();
-let serverSeq = 1;
-
-function serverRequest(payload) {
-  return new Promise((resolve, reject) => {
-    if (!ws || ws.readyState !== WebSocket.OPEN) {
-      reject(new Error("The Formhand server is not connected. Start a Claude Code session that has the formhand MCP server."));
-      return;
-    }
-    const reqId = serverSeq++;
-    serverRequests.set(reqId, resolve);
-    ws.send(JSON.stringify({ ...payload, reqId }));
-    setTimeout(() => { if (serverRequests.delete(reqId)) reject(new Error("The server did not answer.")); }, 15000);
-  });
-}
-
-function generatePassword(length = 20) {
-  const sets = ["ABCDEFGHJKLMNPQRSTUVWXYZ", "abcdefghijkmnopqrstuvwxyz", "23456789", "!@#$%^&*-_+=?"];
-  const all = sets.join("");
-  const rnd = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
-  const p = sets.map((s) => s[rnd(s.length)]);
-  while (p.length < length) p.push(all[rnd(all.length)]);
-  for (let i = p.length - 1; i > 0; i--) { const j = rnd(i + 1); [p[i], p[j]] = [p[j], p[i]]; }
-  return p.join("");
-}
-
-async function fillPassword(tabId) {
-  const tab = await chrome.tabs.get(tabId);
-  const service = `Formhand – ${new URL(tab.url).hostname}`;
-
-  const [{ result: info }] = await chrome.scripting.executeScript({
-    target: { tabId },
-    func: () => {
-      const vis = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
-      const pw = [...document.querySelectorAll('input[type="password"]')].filter(vis);
-      pw.forEach((e, i) => e.setAttribute("data-formhand-pw", String(i)));
-      const em = [...document.querySelectorAll('input[type="email"], input[autocomplete="email"], input[autocomplete="username"], input[name*="email" i], input[id*="email" i], input[data-automation-id="email"]')]
-        .find((e) => vis(e) && e.value);
-      return { count: pw.length, email: em ? em.value.trim() : "" };
-    },
-  });
-  if (!info.count) throw new Error("No password box on this page.");
-  if (!info.email) throw new Error("No email on the page yet. Fill the email first.");
-
-  const got = await serverRequest({ type: "get_password", service, account: info.email });
-  if (got.error) throw new Error(got.error);
-  let password = got.password;
-  const reused = !!password;
-  if (!password) {
-    password = generatePassword();
-    const saved = await serverRequest({ type: "save_password", service, account: info.email, password });
-    if (!saved.ok) throw new Error(saved.error || "Could not save to Keychain.");
-  }
-
-  for (let i = 0; i < info.count; i++) {
-    const [{ result: pt }] = await chrome.scripting.executeScript({
-      target: { tabId },
-      args: [i],
-      func: (i) => {
-        const e = document.querySelector(`[data-formhand-pw="${i}"]`);
-        e.scrollIntoView({ block: "center", behavior: "instant" });
-        const r = e.getBoundingClientRect();
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      },
-    });
-    await trusted(tabId, { action: "click", ...pt });
-    await trusted(tabId, { action: "selectAll" });
-    await trusted(tabId, { action: "type", text: password });
-  }
-  return { ok: true, filled: info.count, service, reused };
-}
 
 // ---------- Helpers ----------
 

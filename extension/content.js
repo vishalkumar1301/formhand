@@ -382,7 +382,7 @@
     }
 
     if (type === "password") {
-      return { ok: false, error: "Formhand never fills passwords through MCP. Ask the user to click the Formhand icon → Fill password." };
+      return { ok: false, error: "Formhand never fills passwords through MCP. The user signs in or signs up on their own." };
     }
 
     // Text-like input or textarea (also typeahead inputs with role=combobox).

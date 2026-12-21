@@ -51,7 +51,7 @@ git remote -v
 
 `origin` must now be your fork, and `upstream` must be `vishalkumar1301/formhand`. Nothing else changes: use Formhand as before.
 
-**After the 2026-12-19 pull, load the extension again once.** The extension now has a fixed ID, and the server accepts only that ID. In `chrome://extensions`, click **Remove** on Formhand, then **Load unpacked** the `formhand/extension/` folder again, and restart Claude Code. Your saved passwords in the Keychain stay. Or just tell Claude "switch Formhand to my fork": the steps are in `CLAUDE.md`.
+**After the 2026-12-19 pull, load the extension again once.** The extension now has a fixed ID, and the server accepts only that ID. In `chrome://extensions`, click **Remove** on Formhand, then **Load unpacked** the `formhand/extension/` folder again, and restart Claude Code. Or just tell Claude "switch Formhand to my fork": the steps are in `CLAUDE.md`.
 
 ## Using it
 
@@ -78,7 +78,7 @@ Claude will:
 
 ## Things Claude never does
 
-- Type passwords or create accounts. On a site that needs a password, click the Formhand toolbar icon, then **Fill password**. This works on macOS only and uses your Keychain. Claude never sees the password.
+- Sign in, sign up, type passwords or create accounts. You do those yourself (your own password manager works as usual). Claude skips jobs whose site needs an account and lists them for you; once you are signed in, Claude can fill the application.
 - Solve captchas or type verification codes. You do those.
 - Use "Apply with LinkedIn" or "Autofill from resume" shortcuts.
 

@@ -8,7 +8,6 @@ import { WebSocketServer } from "ws";
 import { z } from "zod";
 import fs from "node:fs";
 import path from "node:path";
-import { execFile } from "node:child_process";
 import { scoreJob } from "./score.js";
 import { BASICS, profileSummary, saveBasics, saveAnswer, saveRule, saveScoring, saveSearchPlan, setResumeMode } from "./profile.js";
 
@@ -33,7 +32,7 @@ function listen() {
     host: "127.0.0.1",
     port: PORT,
     // Only the Formhand extension may connect: not web pages (they cannot fake the Origin header), and not
-    // other Chrome extensions (they could read Fill password's Keychain items). The ID comes from "key" in
+    // other Chrome extensions (they could drive the user's tabs through it). The ID comes from "key" in
     // extension/manifest.json, so it is the same for everyone. Keep the two in step.
     verifyClient: ({ origin }) => origin === EXTENSION_ORIGIN,
   });
@@ -62,11 +61,6 @@ function onConnection(socket) {
     let msg;
     try { msg = JSON.parse(raw.toString()); } catch { return; }
     if (msg.type === "pong") return;
-    // Keychain requests from the extension's "Fill password" button. Never logged, never sent to MCP.
-    if (msg.type === "get_password" || msg.type === "save_password") {
-      keychain(msg).then((res) => socket.send(JSON.stringify({ type: "server_result", reqId: msg.reqId, ...res })));
-      return;
-    }
     const p = pending.get(msg.id);
     if (!p) return;
     clearTimeout(p.timer);
@@ -81,27 +75,6 @@ function onConnection(socket) {
 }
 
 listen();
-
-// macOS Keychain (generic passwords): service "Formhand – <host>", account = email.
-function keychain(msg) {
-  return new Promise((resolve) => {
-    if (typeof msg.service !== "string" || !msg.service.startsWith("Formhand – ") || typeof msg.account !== "string" || !msg.account) {
-      resolve({ ok: false, error: "Bad Keychain request." });
-      return;
-    }
-    if (msg.type === "get_password") {
-      execFile("security", ["find-generic-password", "-a", msg.account, "-s", msg.service, "-w"], (err, stdout) => {
-        if (err) resolve(err.code === 44 ? { ok: true, password: null } : { ok: false, error: "Keychain read failed." });
-        else resolve({ ok: true, password: stdout.replace(/\n$/, "") });
-      });
-    } else {
-      if (typeof msg.password !== "string" || msg.password.length < 12) { resolve({ ok: false, error: "Bad password." }); return; }
-      execFile("security", ["add-generic-password", "-a", msg.account, "-s", msg.service, "-w", msg.password, "-U"], (err) => {
-        resolve(err ? { ok: false, error: "Keychain save failed." } : { ok: true });
-      });
-    }
-  });
-}
 
 // Ping keeps the extension's service worker awake.
 setInterval(() => {
